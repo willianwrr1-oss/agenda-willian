@@ -17,6 +17,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.willian.agenda.R
 import com.willian.agenda.alarm.AlarmScheduler
 import com.willian.agenda.alarm.AlarmService
+import com.willian.agenda.alarm.Sounds
 import com.willian.agenda.databinding.ActivitySettingsBinding
 import com.willian.agenda.databinding.ItemColorRowBinding
 import com.willian.agenda.widget.ColorPickerDialog
@@ -25,6 +26,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private lateinit var b: ActivitySettingsBinding
     private val updaters = mutableListOf<() -> Unit>()
+    private val soundChooser = SoundChooser(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,6 +83,16 @@ class SettingsActivity : AppCompatActivity() {
             refreshColors()
         }
 
+        // Som padrão do alarme
+        b.btnPickSound.setOnClickListener {
+            soundChooser.show("Voltar ao som padrão do Android") { uri, name ->
+                Sounds.setDefault(this, uri, name)
+                updateSoundLabel()
+            }
+        }
+        b.btnPreviewSound.setOnClickListener { Sounds.preview(this, null) }
+        updateSoundLabel()
+
         // Alarmes e notificações
         b.btnNotif.setOnClickListener {
             startActivity(
@@ -135,10 +147,19 @@ class SettingsActivity : AppCompatActivity() {
         b.tvScreenTitle.setTextColor(p)
         b.btnResetColors.setTextColor(p)
         b.btnResetColors.strokeColor = ColorStateList.valueOf(p)
-        for (btn in listOf(b.btnNotif, b.btnBattery, b.btnTestAlarm, b.btnTestSched, b.btnTestSchedSilent, b.btnWidgetHelp)) {
+        for (btn in listOf(b.btnPickSound, b.btnPreviewSound, b.btnNotif, b.btnBattery, b.btnTestAlarm, b.btnTestSched, b.btnTestSchedSilent, b.btnWidgetHelp)) {
             btn.setTextColor(p)
             btn.strokeColor = ColorStateList.valueOf(p)
         }
+    }
+
+    private fun updateSoundLabel() {
+        b.tvSoundCurrent.text = "Som atual: " + (Sounds.defaultName(this) ?: "padrão do Android (alarme do sistema)")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Sounds.stopPreview()
     }
 
     private fun scheduleTest(sound: Boolean) {

@@ -69,20 +69,8 @@ class AlarmService : Service() {
 
     private fun startSound() {
         try {
-            val uri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-            val mp = MediaPlayer()
-            mp.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build()
-            )
-            mp.setDataSource(this, uri)
-            mp.isLooping = true
-            mp.prepare()
-            mp.start()
+            val mp = Sounds.playerFor(this, current, loop = true)
+            mp?.start()
             player = mp
         } catch (e: Exception) {
             CrashLog.record(this, e)

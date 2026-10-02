@@ -27,7 +27,9 @@ data class Atividade(
     val repeat: Repeat,
     val sound: Boolean,
     val done: Boolean = false,
-    val doneAt: LocalDateTime? = null
+    val doneAt: LocalDateTime? = null,
+    val soundUri: String? = null,   // null = usar o som padrão do app
+    val soundName: String? = null
 )
 
 object Search {

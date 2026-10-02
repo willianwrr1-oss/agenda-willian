@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.willian.agenda.alarm.AlarmScheduler
 import com.willian.agenda.alarm.AlarmService
+import com.willian.agenda.alarm.Sounds
 import com.willian.agenda.data.ActivityDb
 import com.willian.agenda.data.Atividade
 import com.willian.agenda.data.Repeat
@@ -36,6 +37,7 @@ import com.willian.agenda.databinding.ActivityMainBinding
 import com.willian.agenda.ui.AppTheme
 import com.willian.agenda.ui.CompletedActivity
 import com.willian.agenda.ui.CrashLog
+import com.willian.agenda.ui.SoundChooser
 import com.willian.agenda.ui.SettingsActivity
 import com.willian.agenda.widget.CalendarWidgetProvider
 import java.time.LocalDate
@@ -56,6 +58,9 @@ class MainActivity : AppCompatActivity() {
     private var filterDate: LocalDate? = null
     private var query: String = ""
     private var fixPermAction: (() -> Unit)? = null
+    private var selSoundUri: String? = null
+    private var selSoundName: String? = null
+    private val soundChooser = SoundChooser(this)
 
     private val pt = Locale("pt", "BR")
     private val fWhen = DateTimeFormatter.ofPattern("EEEE, dd/MM/yyyy 'às' HH:mm", pt)
@@ -118,6 +123,18 @@ class MainActivity : AppCompatActivity() {
         refresh()
         handleIntent(intent)
         b.btnFixPerm.setOnClickListener { fixPermAction?.invoke() }
+        b.cbSound.setOnCheckedChangeListener { _, checked ->
+            b.rowSound.visibility = if (checked) View.VISIBLE else View.GONE
+        }
+        b.btnSound.setOnClickListener {
+            soundChooser.show("Usar o som padrão do app") { uri, name ->
+                selSoundUri = uri
+                selSoundName = name
+                updateSoundLabel()
+            }
+        }
+        updateSoundLabel()
+        Thread { Sounds.cleanup(applicationContext) }.start()
         askNotificationPermission()
         showCrashIfAny()
     }
@@ -147,7 +164,15 @@ class MainActivity : AppCompatActivity() {
         b.btnFinished.setTextColor(p)
         b.btnFinished.strokeColor = ColorStateList.valueOf(p)
         b.btnClearFilter.setTextColor(p)
+        b.btnSound.setTextColor(p)
         adapter.notifyDataSetChanged()
+    }
+
+    private fun updateSoundLabel() {
+        val appDefault = Sounds.defaultName(this)
+        b.tvSound.text = "Som: " + (
+            selSoundName ?: if (appDefault != null) "padrão do app ($appDefault)" else "padrão do app"
+        )
     }
 
     private fun suggestDateTime() {
@@ -196,7 +221,9 @@ class MainActivity : AppCompatActivity() {
             date = selDate,
             time = selTime,
             repeat = Repeat.values()[b.spRepeat.selectedItemPosition],
-            sound = b.cbSound.isChecked
+            sound = b.cbSound.isChecked,
+            soundUri = if (b.cbSound.isChecked) selSoundUri else null,
+            soundName = if (b.cbSound.isChecked) selSoundName else null
         )
         val saved = if (editing == null) {
             base.copy(id = db.insert(base))
@@ -239,6 +266,9 @@ class MainActivity : AppCompatActivity() {
         selDate = a.date
         selTime = a.time
         b.cbSound.isChecked = a.sound
+        selSoundUri = a.soundUri
+        selSoundName = a.soundName
+        updateSoundLabel()
         b.spRepeat.setSelection(a.repeat.ordinal)
         b.btnAdd.text = "Salvar alterações"
         b.btnCancelEdit.visibility = View.VISIBLE
@@ -252,6 +282,9 @@ class MainActivity : AppCompatActivity() {
         b.etTitle.error = null
         b.etDesc.setText("")
         b.cbSound.isChecked = false
+        selSoundUri = null
+        selSoundName = null
+        updateSoundLabel()
         b.spRepeat.setSelection(0)
         suggestDateTime()
         b.btnAdd.text = "+ Adicionar Atividade"

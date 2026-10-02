@@ -61,7 +61,7 @@ class ActivityAdapter(
 
         val parts = mutableListOf("${a.date.format(fDate)} às ${a.time.format(fTime)}")
         if (a.repeat != Repeat.NONE) parts.add("🔁 ${a.repeat.label}")
-        if (a.sound) parts.add("🔔 Alarme")
+        if (a.sound) parts.add(if (a.soundName != null) "🔔 Alarme (${a.soundName})" else "🔔 Alarme")
         h.b.tvInfo.text = parts.joinToString("  ·  ")
 
         if (completed) {

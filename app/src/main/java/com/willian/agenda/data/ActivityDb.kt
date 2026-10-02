@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 class ActivityDb private constructor(ctx: Context) :
-    SQLiteOpenHelper(ctx.applicationContext, "agenda.db", null, 1) {
+    SQLiteOpenHelper(ctx.applicationContext, "agenda.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -23,12 +23,17 @@ class ActivityDb private constructor(ctx: Context) :
                 "repeat TEXT NOT NULL, " +
                 "sound INTEGER NOT NULL DEFAULT 0, " +
                 "done INTEGER NOT NULL DEFAULT 0, " +
-                "done_at TEXT)"
+                "done_at TEXT, " +
+                "sound_uri TEXT, " +
+                "sound_name TEXT)"
         )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Sem migrações por enquanto (versão 1).
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE $T ADD COLUMN sound_uri TEXT")
+            db.execSQL("ALTER TABLE $T ADD COLUMN sound_name TEXT")
+        }
     }
 
     fun all(): List<Atividade> {
@@ -64,6 +69,8 @@ class ActivityDb private constructor(ctx: Context) :
         put("sound", if (sound) 1 else 0)
         put("done", if (done) 1 else 0)
         if (doneAt != null) put("done_at", doneAt.toString()) else putNull("done_at")
+        if (soundUri != null) put("sound_uri", soundUri) else putNull("sound_uri")
+        if (soundName != null) put("sound_name", soundName) else putNull("sound_name")
     }
 
     private fun Cursor.toAtividade() = Atividade(
@@ -77,7 +84,9 @@ class ActivityDb private constructor(ctx: Context) :
         done = getInt(getColumnIndexOrThrow("done")) == 1,
         doneAt = getString(getColumnIndexOrThrow("done_at"))
             ?.takeIf { it.isNotEmpty() }
-            ?.let { LocalDateTime.parse(it) }
+            ?.let { LocalDateTime.parse(it) },
+        soundUri = getString(getColumnIndexOrThrow("sound_uri")),
+        soundName = getString(getColumnIndexOrThrow("sound_name"))
     )
 
     companion object {
