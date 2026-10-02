@@ -20,6 +20,14 @@ android {
     }
 
     signingConfigs {
+        // Chave de debug fixa: todas as compilações usam a mesma assinatura,
+        // então o APK novo consegue atualizar o app já instalado.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (ksPath != null) {
             create("release") {
                 storeFile = file(ksPath)
