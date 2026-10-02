@@ -32,7 +32,6 @@
             <TextView android:id="@+id/btn_next" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:text="&gt;" android:textStyle="bold" android:textSize="20sp" android:textColor="#FF1F2937" />
             <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
             <TextView android:id="@+id/btn_today" android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="6dp" android:text="HOJE" android:textStyle="bold" android:textSize="14sp" android:textColor="#FF1F2937" />
-            <TextView android:id="@+id/btn_next" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingLeft="10dp" android:paddingRight="10dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:text="&gt;" android:textStyle="bold" android:textSize="12sp" android:textColor="#FF1F2937" />
         </LinearLayout>
 
         <LinearLayout
