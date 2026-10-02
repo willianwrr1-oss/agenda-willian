@@ -1,3 +1,7 @@
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -8,8 +12,8 @@ plugins {
 val ksPath: String? = System.getenv("KEYSTORE_PATH")
 
 // Data/hora desta compilação (horário de Brasília), exibida em Configurações.
-val buildStamp: String = java.time.ZonedDateTime.now(java.time.ZoneId.of("America/Sao_Paulo"))
-    .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+val buildStamp: String = ZonedDateTime.now(ZoneId.of("America/Sao_Paulo"))
+    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
 
 android {
     namespace = "com.willian.agenda"
