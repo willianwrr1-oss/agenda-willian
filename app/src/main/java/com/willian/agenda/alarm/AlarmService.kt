@@ -9,16 +9,13 @@ import android.media.RingtoneManager
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.os.VibrationEffect
 import android.os.Vibrator
 import androidx.core.app.ServiceCompat
 import com.willian.agenda.data.ActivityDb
 import com.willian.agenda.data.Atividade
-import com.willian.agenda.data.Repeat
-import java.time.LocalDate
-import java.time.LocalTime
+import com.willian.agenda.ui.CrashLog
 
-/** Toca o som de alarme (em loop, até 60 s) enquanto mostra a notificação com Parar/Adiar. */
+/** Toca o som de alarme (em loop, até 60 s) e vibra, com notificação Parar / Adiar… / Concluir. */
 class AlarmService : Service() {
 
     private var player: MediaPlayer? = null
@@ -38,11 +35,7 @@ class AlarmService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val id = intent?.getLongExtra(AlarmScheduler.EXTRA_ID, -1L) ?: -1L
         val a: Atividade? = if (id == AlarmScheduler.TEST_ID) {
-            Atividade(
-                AlarmScheduler.TEST_ID, "Teste de alarme",
-                "Se você está ouvindo o som, o alarme está funcionando.",
-                LocalDate.now(), LocalTime.now(), Repeat.NONE, true
-            )
+            AlarmScheduler.testActivity(true)
         } else {
             ActivityDb.of(this).get(id)
         }
@@ -59,14 +52,16 @@ class AlarmService : Service() {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
             )
         } catch (e: Exception) {
+            CrashLog.record(this, e)
             Notifications.show(this, a, false, Notifications.CH_RING)
+            Vibe.once(this)
             stopSelf()
             return START_NOT_STICKY
         }
 
         stopSound()
         startSound()
-        startVibration()
+        vibrator = Vibe.loop(this)
         handler.removeCallbacks(autoStop)
         handler.postDelayed(autoStop, 60_000L)
         return START_NOT_STICKY
@@ -89,18 +84,9 @@ class AlarmService : Service() {
             mp.prepare()
             mp.start()
             player = mp
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            CrashLog.record(this, e)
             player = null
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun startVibration() {
-        try {
-            val v = getSystemService(VIBRATOR_SERVICE) as Vibrator
-            v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 600, 400), 0))
-            vibrator = v
-        } catch (_: Exception) {
         }
     }
 

@@ -47,6 +47,40 @@
                 android:src="@drawable/ic_more" />
         </LinearLayout>
 
+        <!-- Aviso de permissões (só aparece se algo impedir os avisos) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/bannerPerm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="#FEF3C7"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:id="@+id/tvPerm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#78350F"
+                    android:textSize="15sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFixPerm"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAllCaps="false"
+                    app:backgroundTint="#B45309" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Relógio -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"

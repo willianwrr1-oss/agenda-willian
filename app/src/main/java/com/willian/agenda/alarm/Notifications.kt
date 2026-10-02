@@ -17,9 +17,9 @@ import com.willian.agenda.data.Atividade
 import java.time.format.DateTimeFormatter
 
 object Notifications {
-    const val CH_ALERT = "atividades"        // aviso comum (som padrão de notificação)
-    const val CH_ALARM = "alarme"            // alarme tocado pelo serviço (canal silencioso)
-    const val CH_RING = "alarme_sistema"     // reserva: som de alarme tocado pelo próprio canal
+    const val CH_ALERT = "atividades_v2"        // aviso comum (som padrão de notificação)
+    const val CH_ALARM = "alarme_v2"            // alarme tocado pelo serviço (canal silencioso)
+    const val CH_RING = "alarme_sistema_v2"     // reserva: som de alarme tocado pelo próprio canal
 
     private const val BASE = 10000
 
@@ -27,11 +27,14 @@ object Notifications {
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
+        // Remove os canais da versão anterior (as configurações de um canal não mudam depois de criado).
+        listOf("atividades", "alarme", "alarme_sistema").forEach { nm.deleteNotificationChannel(it) }
 
         nm.createNotificationChannel(
             NotificationChannel(CH_ALERT, "Avisos de atividades", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "Aviso na barra de notificações no horário de cada atividade"
-                enableVibration(true)
+                enableVibration(false) // a vibração é feita pelo app (Vibe), com prioridade de alarme
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
         )
         nm.createNotificationChannel(
@@ -49,7 +52,7 @@ object Notifications {
             NotificationChannel(CH_RING, "Alarme (reserva)", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "Usado quando o sistema não permite o alarme contínuo"
                 setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), audio)
-                enableVibration(true)
+                enableVibration(false)
             }
         )
     }

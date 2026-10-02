@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.ViewGroup
+import android.widget.Toast
 import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -94,6 +95,8 @@ class SettingsActivity : AppCompatActivity() {
                 Intent(this, AlarmService::class.java).putExtra(AlarmScheduler.EXTRA_ID, AlarmScheduler.TEST_ID)
             )
         }
+        b.btnTestSched.setOnClickListener { scheduleTest(true) }
+        b.btnTestSchedSilent.setOnClickListener { scheduleTest(false) }
         b.btnWidgetHelp.setOnClickListener {
             MaterialAlertDialogBuilder(this)
                 .setTitle("Widget de calendário")
@@ -132,9 +135,19 @@ class SettingsActivity : AppCompatActivity() {
         b.tvScreenTitle.setTextColor(p)
         b.btnResetColors.setTextColor(p)
         b.btnResetColors.strokeColor = ColorStateList.valueOf(p)
-        for (btn in listOf(b.btnNotif, b.btnBattery, b.btnTestAlarm, b.btnWidgetHelp)) {
+        for (btn in listOf(b.btnNotif, b.btnBattery, b.btnTestAlarm, b.btnTestSched, b.btnTestSchedSilent, b.btnWidgetHelp)) {
             btn.setTextColor(p)
             btn.strokeColor = ColorStateList.valueOf(p)
+        }
+    }
+
+    private fun scheduleTest(sound: Boolean) {
+        try {
+            AlarmScheduler.scheduleTest(this, 10, sound)
+            Toast.makeText(this, "Teste em 10 segundos. Pode bloquear a tela para simular.", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            CrashLog.record(this, e)
+            Toast.makeText(this, "Não foi possível agendar: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 

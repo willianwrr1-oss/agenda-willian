@@ -6,7 +6,13 @@ import android.app.TimePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
+import androidx.core.app.NotificationManagerCompat
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -29,6 +35,7 @@ import com.willian.agenda.data.Search
 import com.willian.agenda.databinding.ActivityMainBinding
 import com.willian.agenda.ui.AppTheme
 import com.willian.agenda.ui.CompletedActivity
+import com.willian.agenda.ui.CrashLog
 import com.willian.agenda.ui.SettingsActivity
 import com.willian.agenda.widget.CalendarWidgetProvider
 import java.time.LocalDate
@@ -48,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     private var editing: Atividade? = null
     private var filterDate: LocalDate? = null
     private var query: String = ""
+    private var fixPermAction: (() -> Unit)? = null
 
     private val pt = Locale("pt", "BR")
     private val fWhen = DateTimeFormatter.ofPattern("EEEE, dd/MM/yyyy 'às' HH:mm", pt)
@@ -109,7 +117,9 @@ class MainActivity : AppCompatActivity() {
         updateWhen()
         refresh()
         handleIntent(intent)
+        b.btnFixPerm.setOnClickListener { fixPermAction?.invoke() }
         askNotificationPermission()
+        showCrashIfAny()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -121,6 +131,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         applyColors()
+        checkPermissions()
         refresh()
     }
 
@@ -193,15 +204,32 @@ class MainActivity : AppCompatActivity() {
             db.update(base)
             base
         }
-        val scheduled = AlarmScheduler.schedule(this, saved)
-        Toast.makeText(
-            this,
-            if (scheduled) "Atividade salva. Aviso agendado!" else "Salva, mas o horário já passou (sem aviso).",
-            Toast.LENGTH_LONG
-        ).show()
+        var scheduleError: String? = null
+        val scheduled = try {
+            AlarmScheduler.schedule(this, saved)
+        } catch (e: Exception) {
+            CrashLog.record(this, e)
+            scheduleError = e.message ?: e.javaClass.simpleName
+            false
+        }
+        val msg = when {
+            scheduleError != null -> "Atividade salva, mas o alarme não foi agendado: $scheduleError"
+            scheduled -> "Atividade salva. Aviso agendado!"
+            else -> "Salva, mas o horário já passou (sem aviso)."
+        }
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+
         clearForm()
         refresh()
-        CalendarWidgetProvider.updateAll(this)
+        try {
+            CalendarWidgetProvider.updateAll(this)
+        } catch (e: Exception) {
+            CrashLog.record(this, e)
+        }
+        // Volta ao topo da página inicial, com o teclado fechado.
+        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(b.root.windowToken, 0)
+        currentFocus?.clearFocus()
+        b.scrollView.smoothScrollTo(0, 0)
     }
 
     private fun startEdit(a: Atividade) {
@@ -285,6 +313,55 @@ class MainActivity : AppCompatActivity() {
             f != null -> "Nenhuma atividade neste dia."
             else -> "Nenhuma atividade pendente."
         }
+    }
+
+    /** Mostra um aviso amarelo quando algo impede os avisos de aparecerem. */
+    private fun checkPermissions() {
+        val notifOk = NotificationManagerCompat.from(this).areNotificationsEnabled()
+        val exactOk = AlarmScheduler.canScheduleExact(this)
+        when {
+            !notifOk -> {
+                b.tvPerm.text = "As notificações deste app estão desativadas, então nenhum aviso vai aparecer."
+                b.btnFixPerm.text = "Ativar notificações"
+                fixPermAction = {
+                    startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    )
+                }
+                b.bannerPerm.visibility = View.VISIBLE
+            }
+            !exactOk -> {
+                b.tvPerm.text = "O Android bloqueou alarmes em horário exato. Os avisos podem atrasar."
+                b.btnFixPerm.text = "Permitir alarmes exatos"
+                fixPermAction = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        startActivity(
+                            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                                .setData(Uri.parse("package:$packageName"))
+                        )
+                    }
+                }
+                b.bannerPerm.visibility = View.VISIBLE
+            }
+            else -> b.bannerPerm.visibility = View.GONE
+        }
+    }
+
+    /** Se o app fechou por erro, oferece copiar o relatório para enviar ao suporte. */
+    private fun showCrashIfAny() {
+        val log = CrashLog.last(this) ?: return
+        MaterialAlertDialogBuilder(this)
+            .setTitle("O app fechou por um erro")
+            .setMessage(log.take(1500))
+            .setPositiveButton("Copiar erro") { _, _ ->
+                val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("erro", log))
+                CrashLog.clear(this)
+                Toast.makeText(this, "Erro copiado", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Fechar") { _, _ -> CrashLog.clear(this) }
+            .show()
     }
 
     private fun showMenu() {
