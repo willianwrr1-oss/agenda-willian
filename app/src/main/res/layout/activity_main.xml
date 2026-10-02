@@ -22,8 +22,8 @@
 
             <ImageView
                 android:id="@+id/ivCalendar"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_calendar" />
 
@@ -35,7 +35,7 @@
                 android:gravity="center"
                 android:text="Agenda Willian\nCronograma de Atividades"
                 android:textColor="@color/accent_primary"
-                android:textSize="24sp"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <ImageButton
@@ -85,7 +85,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             app:cardBackgroundColor="@color/surface_card"
             app:cardCornerRadius="24dp"
             app:cardElevation="4dp">
@@ -95,7 +95,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="12dp">
 
                 <TextClock
                     android:id="@+id/clock"
@@ -104,7 +104,7 @@
                     android:format12Hour="HH:mm:ss"
                     android:format24Hour="HH:mm:ss"
                     android:textColor="@color/text_primary"
-                    android:textSize="46sp"
+                    android:textSize="34sp"
                     android:textStyle="bold" />
 
                 <TextClock
@@ -114,7 +114,7 @@
                     android:format12Hour="EEEE, d 'de' MMMM"
                     android:format24Hour="EEEE, d 'de' MMMM"
                     android:textColor="@color/text_secondary"
-                    android:textSize="18sp" />
+                    android:textSize="15sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -177,32 +177,32 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDate"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="46dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="Data"
                 android:textAllCaps="false"
-                android:textSize="17sp"
+                android:textSize="15sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/accent_secondary"
-                app:cornerRadius="28dp" />
+                app:cornerRadius="23dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnTime"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="46dp"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="Hora"
                 android:textAllCaps="false"
-                android:textSize="17sp"
+                android:textSize="15sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/accent_secondary"
-                app:cornerRadius="28dp" />
+                app:cornerRadius="23dp" />
         </LinearLayout>
 
         <TextView
@@ -280,16 +280,16 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAdd"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
+            android:layout_height="50dp"
             android:layout_marginTop="12dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:text="+ Adicionar Atividade"
             android:textAllCaps="false"
-            android:textSize="19sp"
+            android:textSize="16sp"
             android:textStyle="bold"
             app:backgroundTint="@color/accent_primary"
-            app:cornerRadius="30dp" />
+            app:cornerRadius="25dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCancelEdit"

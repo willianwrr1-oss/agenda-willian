@@ -152,6 +152,15 @@ class MainActivity : AppCompatActivity() {
         refresh()
     }
 
+    override fun onStop() {
+        super.onStop()
+        // Ao sair do app (ex.: voltar para a tela inicial) o widget já aparece atualizado.
+        try {
+            CalendarWidgetProvider.refresh(this)
+        } catch (_: Exception) {
+        }
+    }
+
     private fun applyColors() {
         val p = AppTheme.primary(this)
         val s = AppTheme.secondary(this)
@@ -249,7 +258,7 @@ class MainActivity : AppCompatActivity() {
         clearForm()
         refresh()
         try {
-            CalendarWidgetProvider.updateAll(this)
+            CalendarWidgetProvider.refresh(this)
         } catch (e: Exception) {
             CrashLog.record(this, e)
         }
@@ -297,7 +306,7 @@ class MainActivity : AppCompatActivity() {
             AlarmScheduler.complete(this, a.id)
             if (editing?.id == a.id) clearForm()
             refresh()
-            CalendarWidgetProvider.updateAll(this)
+            CalendarWidgetProvider.refresh(this)
             Toast.makeText(this, "Atividade concluída", Toast.LENGTH_SHORT).show()
         }
         if (a.repeat != Repeat.NONE) {
@@ -321,7 +330,7 @@ class MainActivity : AppCompatActivity() {
                 db.delete(a.id)
                 if (editing?.id == a.id) clearForm()
                 refresh()
-                CalendarWidgetProvider.updateAll(this)
+                CalendarWidgetProvider.refresh(this)
             }
             .setNegativeButton("Cancelar", null)
             .show()

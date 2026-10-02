@@ -69,7 +69,7 @@ class CompletedActivity : AppCompatActivity() {
 
     private fun reopen(a: Atividade) {
         AlarmScheduler.reopen(this, a.id)
-        CalendarWidgetProvider.updateAll(this)
+        CalendarWidgetProvider.refresh(this)
         refresh()
         Toast.makeText(this, "Atividade reaberta", Toast.LENGTH_SHORT).show()
     }

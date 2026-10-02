@@ -53,11 +53,14 @@ object WidgetRenderer {
             .replaceFirstChar { it.uppercase(PT) } + " " + month.year
         rv.setTextViewText(R.id.tv_title, title)
         rv.setTextColor(R.id.tv_title, s.headerColor)
-        size(R.id.tv_title, sp * 1.35f)
+        size(R.id.tv_title, sp * 1.7f)
         for (id in intArrayOf(R.id.btn_cfg, R.id.btn_prev, R.id.btn_today, R.id.btn_next)) {
             rv.setTextColor(id, s.headerColor)
-            size(id, sp * 0.85f)
         }
+        size(R.id.btn_cfg, sp * 1.1f)
+        size(R.id.btn_today, sp * 1.1f)
+        size(R.id.btn_prev, sp * 1.6f)
+        size(R.id.btn_next, sp * 1.6f)
 
         // Dias da semana
         val names = if (s.firstDay == 0) {
@@ -118,7 +121,7 @@ object WidgetRenderer {
             val hasDot = s.showDots && items.any { Schedule.occursOn(it, d) }
             rv.setViewVisibility(WidgetIds.dot[i], if (hasDot) View.VISIBLE else View.INVISIBLE)
             if (hasDot) rv.setTextColor(WidgetIds.dot[i], if (inMonth || isToday) s.dotColor else dim(s.dotColor))
-            size(WidgetIds.dot[i], sp * 0.55f)
+            size(WidgetIds.dot[i], sp * 0.85f)
 
             if (interactive) {
                 val open = Intent(ctx, MainActivity::class.java)
