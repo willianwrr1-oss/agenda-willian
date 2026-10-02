@@ -15,7 +15,8 @@ data class WidgetSettings(
     var showWeekNumbers: Boolean = true,
     var showDots: Boolean = true,
     var fontSp: Int = 13,                // 8..22
-    var firstDay: Int = 0                // 0 = domingo, 1 = segunda
+    var firstDay: Int = 0,               // 0 = domingo, 1 = segunda
+    var dotSize: Int = 2                 // 0..5 (índice em DotSizes.dp)
 ) {
     fun copyColorsFrom(o: WidgetSettings) {
         bgColor = o.bgColor
@@ -28,6 +29,11 @@ data class WidgetSettings(
         todayText = o.todayText
         dotColor = o.dotColor
     }
+}
+
+/** Tamanhos disponíveis para a bolinha de atividade (em dp). */
+object DotSizes {
+    val dp = intArrayOf(8, 10, 13, 16, 20, 24)
 }
 
 object WidgetPresets {
@@ -68,7 +74,8 @@ object WidgetPrefs {
             showWeekNumbers = p.getBoolean("${id}_showweek", d.showWeekNumbers),
             showDots = p.getBoolean("${id}_showdots", d.showDots),
             fontSp = p.getInt("${id}_font", d.fontSp),
-            firstDay = p.getInt("${id}_firstday", d.firstDay)
+            firstDay = p.getInt("${id}_firstday", d.firstDay),
+            dotSize = p.getInt("${id}_dot_size", d.dotSize)
         )
     }
 
@@ -87,6 +94,7 @@ object WidgetPrefs {
             .putBoolean("${id}_showdots", s.showDots)
             .putInt("${id}_font", s.fontSp)
             .putInt("${id}_firstday", s.firstDay)
+            .putInt("${id}_dot_size", s.dotSize)
             .apply()
     }
 

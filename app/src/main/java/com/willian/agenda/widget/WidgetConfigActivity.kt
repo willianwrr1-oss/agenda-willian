@@ -72,6 +72,19 @@ class WidgetConfigActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
 
+        // Tamanho da bolinha de atividade
+        b.sbDotSize.max = DotSizes.dp.size - 1
+        b.sbDotSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                s.dotSize = p
+                b.tvDotSize.text = "Tamanho da bolinha: ${DotSizes.dp[p]} dp"
+                if (fromUser) refreshPreview()
+            }
+
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
         b.swWeek.setOnCheckedChangeListener { _, checked -> s.showWeekNumbers = checked; refreshPreview() }
         b.swDots.setOnCheckedChangeListener { _, checked -> s.showDots = checked; refreshPreview() }
         b.rgFirst.setOnCheckedChangeListener { _, checkedId ->
@@ -122,6 +135,8 @@ class WidgetConfigActivity : AppCompatActivity() {
         b.tvTransparency.text = "Transparência do fundo: ${100 - s.bgOpacity}%"
         b.sbFont.progress = s.fontSp - 8
         b.tvFont.text = "Tamanho da fonte: ${s.fontSp} sp"
+        b.sbDotSize.progress = s.dotSize.coerceIn(0, DotSizes.dp.size - 1)
+        b.tvDotSize.text = "Tamanho da bolinha: ${DotSizes.dp[s.dotSize.coerceIn(0, DotSizes.dp.size - 1)]} dp"
         b.swWeek.isChecked = s.showWeekNumbers
         b.swDots.isChecked = s.showDots
         b.rgFirst.check(if (s.firstDay == 1) R.id.rbMon else R.id.rbSun)

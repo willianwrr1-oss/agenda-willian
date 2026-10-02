@@ -21,6 +21,10 @@ import java.util.Locale
 object WidgetRenderer {
     private val PT = Locale("pt", "BR")
     private const val OPAQUE = 0xFF shl 24
+    private val DOT_RES = intArrayOf(
+        R.drawable.dot_0, R.drawable.dot_1, R.drawable.dot_2,
+        R.drawable.dot_3, R.drawable.dot_4, R.drawable.dot_5
+    )
     private const val PI_FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
     private fun dim(c: Int, alpha: Int = 0x66): Int = (c and 0x00FFFFFF) or (alpha shl 24)
@@ -41,6 +45,11 @@ object WidgetRenderer {
         val lead = ((first.dayOfWeek.value % 7) - s.firstDay + 7) % 7
         val gridStart = first.minusDays(lead.toLong())
         val sp = s.fontSp.toFloat()
+
+        // Bolinha: tamanho escolhido nas configurações; o número do dia sobe para abrir espaço.
+        val dotIdx = s.dotSize.coerceIn(0, DotSizes.dp.size - 1)
+        val density = ctx.resources.displayMetrics.density
+        val boxPadBottom = if (s.showDots) ((DotSizes.dp[dotIdx] - 1) * density).toInt() else 0
 
         fun size(id: Int, v: Float) = rv.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, v)
 
@@ -118,6 +127,8 @@ object WidgetRenderer {
             rv.setViewVisibility(WidgetIds.todayBg[i], if (isToday) View.VISIBLE else View.GONE)
             if (isToday) rv.setInt(WidgetIds.todayBg[i], "setColorFilter", s.todayBg or OPAQUE)
 
+            rv.setViewPadding(WidgetIds.box[i], 0, 0, 0, boxPadBottom)
+            rv.setImageViewResource(WidgetIds.dot[i], DOT_RES[dotIdx])
             val hasDot = s.showDots && items.any { Schedule.occursOn(it, d) }
             rv.setViewVisibility(WidgetIds.dot[i], if (hasDot) View.VISIBLE else View.INVISIBLE)
             if (hasDot) {
