@@ -1,0 +1,133 @@
+package com.willian.agenda.alarm
+
+import android.content.Context
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.os.Build
+import android.os.Bundle
+import android.view.View
+import android.view.WindowManager
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.willian.agenda.data.ActivityDb
+import com.willian.agenda.databinding.ActivityAlarmPopupBinding
+import com.willian.agenda.ui.AppTheme
+import java.lang.ref.WeakReference
+import java.time.format.DateTimeFormatter
+
+/** Pop-up que aparece na tela quando uma atividade é notificada. */
+class AlarmPopupActivity : AppCompatActivity() {
+
+    private lateinit var b: ActivityAlarmPopupBinding
+    private var activityId = AlarmScheduler.TEST_ID
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        showOverLockScreen()
+        b = ActivityAlarmPopupBinding.inflate(layoutInflater)
+        setContentView(b.root)
+        ref = WeakReference(this)
+
+        val p = AppTheme.primary(this)
+        val s = AppTheme.secondary(this)
+        b.tvPopupLabel.setTextColor(p)
+        AppTheme.tintButton(b.btnPopupSnooze, s)
+        AppTheme.tintButton(b.btnPopupDone, p)
+        b.btnPopupKeep.setTextColor(p)
+        b.btnPopupKeep.strokeColor = ColorStateList.valueOf(p)
+        b.btnPopupMore.setTextColor(p)
+
+        b.btnPopupSnooze.setOnClickListener {
+            AlarmControl.snooze(this, activityId, 5)
+            Toast.makeText(this, "Novo aviso em 5 minutos", Toast.LENGTH_SHORT).show()
+            finish()
+        }
+        b.btnPopupMore.setOnClickListener {
+            val mins = intArrayOf(10, 15, 20)
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Adiar aviso por…")
+                .setItems(arrayOf("10 minutos", "15 minutos", "20 minutos")) { _, which ->
+                    AlarmControl.snooze(this, activityId, mins[which])
+                    Toast.makeText(this, "Novo aviso em ${mins[which]} minutos", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        }
+        b.btnPopupDone.setOnClickListener {
+            AlarmControl.complete(this, activityId)
+            Toast.makeText(this, "Atividade concluída", Toast.LENGTH_SHORT).show()
+            finish()
+        }
+        b.btnPopupKeep.setOnClickListener {
+            AlarmControl.keep(this, activityId)
+            Toast.makeText(this, "Mantida na lista, sem novo aviso", Toast.LENGTH_SHORT).show()
+            finish()
+        }
+
+        bind(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        bind(intent)
+    }
+
+    private fun bind(i: Intent) {
+        activityId = i.getLongExtra(AlarmScheduler.EXTRA_ID, AlarmScheduler.TEST_ID)
+        val a = if (activityId == AlarmScheduler.TEST_ID) {
+            AlarmScheduler.testActivity(i.getBooleanExtra(AlarmScheduler.EXTRA_TEST_SOUND, true))
+        } else {
+            ActivityDb.of(this).get(activityId)
+        }
+        if (a == null || a.done) {
+            finish()
+            return
+        }
+        b.tvPopupTitle.text = a.title
+        b.tvPopupTime.text = "Marcada para as " + a.time.format(DateTimeFormatter.ofPattern("HH:mm"))
+        b.tvPopupDesc.text = a.description
+        b.tvPopupDesc.visibility = if (a.description.isBlank()) View.GONE else View.VISIBLE
+    }
+
+    @Suppress("DEPRECATION")
+    private fun showOverLockScreen() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
+        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    override fun onDestroy() {
+        if (ref?.get() === this) ref = null
+        super.onDestroy()
+    }
+
+    companion object {
+        private var ref: WeakReference<AlarmPopupActivity>? = null
+
+        fun closeIfOpen() {
+            ref?.get()?.finish()
+        }
+
+        /** Abre o pop-up. Precisa da permissão "Exibir sobre outros apps" quando o app está em segundo plano. */
+        fun launch(ctx: Context, id: Long, testSound: Boolean = true) {
+            try {
+                val i = Intent(ctx, AlarmPopupActivity::class.java)
+                i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_NO_ANIMATION
+                i.putExtra(AlarmScheduler.EXTRA_ID, id)
+                i.putExtra(AlarmScheduler.EXTRA_TEST_SOUND, testSound)
+                ctx.startActivity(i)
+            } catch (_: Exception) {
+            }
+        }
+    }
+}

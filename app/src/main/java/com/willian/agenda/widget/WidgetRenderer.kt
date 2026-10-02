@@ -120,8 +120,10 @@ object WidgetRenderer {
 
             val hasDot = s.showDots && items.any { Schedule.occursOn(it, d) }
             rv.setViewVisibility(WidgetIds.dot[i], if (hasDot) View.VISIBLE else View.INVISIBLE)
-            if (hasDot) rv.setTextColor(WidgetIds.dot[i], if (inMonth || isToday) s.dotColor else dim(s.dotColor))
-            size(WidgetIds.dot[i], sp * 0.85f)
+            if (hasDot) {
+                rv.setInt(WidgetIds.dot[i], "setColorFilter", s.dotColor or OPAQUE)
+                rv.setInt(WidgetIds.dot[i], "setImageAlpha", if (inMonth || isToday) 255 else 110)
+            }
 
             if (interactive) {
                 val open = Intent(ctx, MainActivity::class.java)

@@ -4,8 +4,10 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import android.widget.LinearLayout
@@ -14,8 +16,10 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.willian.agenda.BuildConfig
 import com.willian.agenda.R
 import com.willian.agenda.alarm.AlarmScheduler
+import com.willian.agenda.alarm.AlarmPopupActivity
 import com.willian.agenda.alarm.AlarmService
 import com.willian.agenda.alarm.Sounds
 import com.willian.agenda.databinding.ActivitySettingsBinding
@@ -104,8 +108,29 @@ class SettingsActivity : AppCompatActivity() {
         b.btnTestAlarm.setOnClickListener {
             ContextCompat.startForegroundService(
                 this,
-                Intent(this, AlarmService::class.java).putExtra(AlarmScheduler.EXTRA_ID, AlarmScheduler.TEST_ID)
+                Intent(this, AlarmService::class.java)
+                    .putExtra(AlarmScheduler.EXTRA_ID, AlarmScheduler.TEST_ID)
+                    .putExtra(AlarmScheduler.EXTRA_TEST_SOUND, true)
             )
+            AlarmPopupActivity.launch(this, AlarmScheduler.TEST_ID, true)
+        }
+        b.btnOverlay.setOnClickListener {
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).setData(Uri.parse("package:$packageName"))
+            )
+        }
+        if (Build.VERSION.SDK_INT >= 34) {
+            b.btnFullScreen.setOnClickListener {
+                try {
+                    startActivity(
+                        Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+                            .setData(Uri.parse("package:$packageName"))
+                    )
+                } catch (_: Exception) {
+                }
+            }
+        } else {
+            b.btnFullScreen.visibility = View.GONE
         }
         b.btnTestSched.setOnClickListener { scheduleTest(true) }
         b.btnTestSchedSilent.setOnClickListener { scheduleTest(false) }
@@ -120,6 +145,11 @@ class SettingsActivity : AppCompatActivity() {
                 .setPositiveButton("OK", null)
                 .show()
         }
+
+        // Informações do app
+        b.tvVersion.text = "Versão ${BuildConfig.VERSION_NAME}"
+        b.tvDev.text = "Desenvolvido por Willian R Rocha"
+        b.tvBuildDate.text = "Data última atualização: ${BuildConfig.BUILD_DATE}"
 
         refreshColors()
     }
@@ -147,7 +177,7 @@ class SettingsActivity : AppCompatActivity() {
         b.tvScreenTitle.setTextColor(p)
         b.btnResetColors.setTextColor(p)
         b.btnResetColors.strokeColor = ColorStateList.valueOf(p)
-        for (btn in listOf(b.btnPickSound, b.btnPreviewSound, b.btnNotif, b.btnBattery, b.btnTestAlarm, b.btnTestSched, b.btnTestSchedSilent, b.btnWidgetHelp)) {
+        for (btn in listOf(b.btnOverlay, b.btnFullScreen, b.btnPickSound, b.btnPreviewSound, b.btnNotif, b.btnBattery, b.btnTestAlarm, b.btnTestSched, b.btnTestSchedSilent, b.btnWidgetHelp)) {
             btn.setTextColor(p)
             btn.strokeColor = ColorStateList.valueOf(p)
         }

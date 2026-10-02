@@ -25,6 +25,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.willian.agenda.alarm.AlarmPopupActivity
 import com.willian.agenda.alarm.AlarmScheduler
 import com.willian.agenda.alarm.AlarmService
 import com.willian.agenda.alarm.Sounds
@@ -199,6 +200,7 @@ class MainActivity : AppCompatActivity() {
         }
         if (i.getBooleanExtra(EXTRA_STOP_ALARM, false)) {
             stopService(Intent(this, AlarmService::class.java))
+            AlarmPopupActivity.closeIfOpen()
             i.removeExtra(EXTRA_STOP_ALARM)
         }
     }
@@ -383,6 +385,17 @@ class MainActivity : AppCompatActivity() {
                                 .setData(Uri.parse("package:$packageName"))
                         )
                     }
+                }
+                b.bannerPerm.visibility = View.VISIBLE
+            }
+            !Settings.canDrawOverlays(this) -> {
+                b.tvPerm.text = "Para o pop-up do alarme aparecer sobre outros apps, permita “Exibir sobre outros apps”."
+                b.btnFixPerm.text = "Permitir pop-up"
+                fixPermAction = {
+                    startActivity(
+                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+                            .setData(Uri.parse("package:$packageName"))
+                    )
                 }
                 b.bannerPerm.visibility = View.VISIBLE
             }

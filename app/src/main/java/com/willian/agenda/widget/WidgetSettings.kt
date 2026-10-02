@@ -11,7 +11,7 @@ data class WidgetSettings(
     var weekNumColor: Int = 0xFF6B7280.toInt(),
     var todayBg: Int = 0xFF2563EB.toInt(),
     var todayText: Int = 0xFFFFFFFF.toInt(),
-    var dotColor: Int = 0xFFF59E0B.toInt(),
+    var dotColor: Int = 0xFFE53935.toInt(),
     var showWeekNumbers: Boolean = true,
     var showDots: Boolean = true,
     var fontSp: Int = 13,                // 8..22
@@ -37,14 +37,14 @@ object WidgetPresets {
         bgColor = 0xFF111827.toInt(), bgOpacity = 100,
         textColor = 0xFFF9FAFB.toInt(), headerColor = 0xFFF9FAFB.toInt(),
         weekendColor = 0xFFFCA5A5.toInt(), weekNumColor = 0xFF9CA3AF.toInt(),
-        todayBg = 0xFF3B82F6.toInt(), todayText = 0xFFFFFFFF.toInt(), dotColor = 0xFFFBBF24.toInt()
+        todayBg = 0xFF3B82F6.toInt(), todayText = 0xFFFFFFFF.toInt(), dotColor = 0xFFEF4444.toInt()
     )
 
     fun glass() = WidgetSettings(
         bgColor = 0xFF000000.toInt(), bgOpacity = 35,
         textColor = 0xFFFFFFFF.toInt(), headerColor = 0xFFFFFFFF.toInt(),
         weekendColor = 0xFFFCA5A5.toInt(), weekNumColor = 0xFFD1D5DB.toInt(),
-        todayBg = 0xFF3B82F6.toInt(), todayText = 0xFFFFFFFF.toInt(), dotColor = 0xFFFBBF24.toInt()
+        todayBg = 0xFF3B82F6.toInt(), todayText = 0xFFFFFFFF.toInt(), dotColor = 0xFFEF4444.toInt()
     )
 }
 
@@ -64,7 +64,7 @@ object WidgetPrefs {
             weekNumColor = p.getInt("${id}_weeknum", d.weekNumColor),
             todayBg = p.getInt("${id}_todaybg", d.todayBg),
             todayText = p.getInt("${id}_todaytext", d.todayText),
-            dotColor = p.getInt("${id}_dot", d.dotColor),
+            dotColor = p.getInt("${id}_dot_red", d.dotColor),
             showWeekNumbers = p.getBoolean("${id}_showweek", d.showWeekNumbers),
             showDots = p.getBoolean("${id}_showdots", d.showDots),
             fontSp = p.getInt("${id}_font", d.fontSp),
@@ -82,7 +82,7 @@ object WidgetPrefs {
             .putInt("${id}_weeknum", s.weekNumColor)
             .putInt("${id}_todaybg", s.todayBg)
             .putInt("${id}_todaytext", s.todayText)
-            .putInt("${id}_dot", s.dotColor)
+            .putInt("${id}_dot_red", s.dotColor)
             .putBoolean("${id}_showweek", s.showWeekNumbers)
             .putBoolean("${id}_showdots", s.showDots)
             .putInt("${id}_font", s.fontSp)

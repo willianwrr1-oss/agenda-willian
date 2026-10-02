@@ -7,6 +7,10 @@ plugins {
 // (o workflow release-apk.yml as preenche a partir dos Secrets do GitHub).
 val ksPath: String? = System.getenv("KEYSTORE_PATH")
 
+// Data/hora desta compilação (horário de Brasília), exibida em Configurações.
+val buildStamp: String = java.time.ZonedDateTime.now(java.time.ZoneId.of("America/Sao_Paulo"))
+    .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+
 android {
     namespace = "com.willian.agenda"
     compileSdk = 34
@@ -17,6 +21,7 @@ android {
         targetSdk = 34
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+        buildConfigField("String", "BUILD_DATE", "\"$buildStamp\"")
     }
 
     signingConfigs {
@@ -49,6 +54,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 
     compileOptions {

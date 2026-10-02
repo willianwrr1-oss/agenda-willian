@@ -21,10 +21,11 @@ class AlarmReceiver : BroadcastReceiver() {
     private fun handle(ctx: Context, intent: Intent) {
         val id = intent.getLongExtra(AlarmScheduler.EXTRA_ID, -1L)
         val snooze = intent.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE, false)
+        val testSound = intent.getBooleanExtra(AlarmScheduler.EXTRA_TEST_SOUND, false)
         val isTest = id == AlarmScheduler.TEST_ID
 
         val a: Atividade = if (isTest) {
-            AlarmScheduler.testActivity(intent.getBooleanExtra(AlarmScheduler.EXTRA_TEST_SOUND, false))
+            AlarmScheduler.testActivity(testSound)
         } else {
             ActivityDb.of(ctx).get(id) ?: return
         }
@@ -39,21 +40,23 @@ class AlarmReceiver : BroadcastReceiver() {
             }
         }
 
-        if (a.sound) {
-            try {
-                ContextCompat.startForegroundService(
-                    ctx, Intent(ctx, AlarmService::class.java).putExtra(AlarmScheduler.EXTRA_ID, id)
-                )
-            } catch (e: Exception) {
-                // Sistema bloqueou o serviço: aviso com som de alarme do próprio canal + vibração.
-                CrashLog.record(ctx, e)
-                Notifications.show(ctx, a, false, Notifications.CH_RING)
-                Vibe.once(ctx)
-            }
-        } else {
-            Notifications.show(ctx, a, false, Notifications.CH_ALERT)
+        // O serviço mostra a notificação, toca o som (se marcado) e vibra até o usuário agir.
+        try {
+            ContextCompat.startForegroundService(
+                ctx,
+                Intent(ctx, AlarmService::class.java)
+                    .putExtra(AlarmScheduler.EXTRA_ID, id)
+                    .putExtra(AlarmScheduler.EXTRA_TEST_SOUND, testSound)
+            )
+        } catch (e: Exception) {
+            // Sistema bloqueou o serviço: aviso simples (com som de alarme, se marcado) + vibração.
+            CrashLog.record(ctx, e)
+            Notifications.show(ctx, a, false, if (a.sound) Notifications.CH_RING else Notifications.CH_ALERT)
             Vibe.once(ctx)
         }
+
+        // Pop-up na tela (precisa de "Exibir sobre outros apps"; sem isso, a notificação em tela cheia cobre a tela bloqueada).
+        AlarmPopupActivity.launch(ctx, id, testSound)
 
         try {
             CalendarWidgetProvider.updateAll(ctx)

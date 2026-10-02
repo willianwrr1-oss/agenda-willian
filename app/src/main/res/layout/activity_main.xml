@@ -33,7 +33,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="Agenda Willian\nCronograma de Atividades"
+                android:text="Agenda\nCronograma de Atividades"
                 android:textColor="@color/accent_primary"
                 android:textSize="19sp"
                 android:textStyle="bold" />

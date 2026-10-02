@@ -57,7 +57,13 @@ object Notifications {
         )
     }
 
-    fun build(ctx: Context, a: Atividade, ringing: Boolean, channel: String): Notification {
+    fun build(
+        ctx: Context,
+        a: Atividade,
+        ringing: Boolean,
+        channel: String,
+        fullScreen: Boolean = false
+    ): Notification {
         val id = notifId(a.id)
         val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
@@ -95,11 +101,20 @@ object Notifications {
             .setShowWhen(true)
             .setOngoing(ringing)
             .setAutoCancel(!ringing)
-            .addAction(0, if (ringing) "Parar" else "Dispensar", action(AlarmActionReceiver.ACTION_STOP, 1))
+            .addAction(0, if (ringing) "Manter" else "Dispensar", action(AlarmActionReceiver.ACTION_STOP, 1))
             .addAction(0, "Adiar…", snoozePi)
             .addAction(0, "Concluir", action(AlarmActionReceiver.ACTION_DONE, 3))
 
         if (ringing) b.setDeleteIntent(action(AlarmActionReceiver.ACTION_STOP, 1))
+
+        if (fullScreen) {
+            // Com a tela bloqueada, abre o pop-up por cima (o Android decide se mostra ou só avisa).
+            val popup = Intent(ctx, AlarmPopupActivity::class.java)
+            popup.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            popup.putExtra(AlarmScheduler.EXTRA_ID, a.id)
+            popup.putExtra(AlarmScheduler.EXTRA_TEST_SOUND, a.sound)
+            b.setFullScreenIntent(PendingIntent.getActivity(ctx, id * 10 + 4, popup, piFlags), true)
+        }
         return b.build()
     }
 
