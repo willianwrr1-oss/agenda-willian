@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Agenda Willian</string>
+    <string name="widget_label">Agenda Willian – Calendário</string>
+    <string name="widget_description">Calendário mensal com número das semanas e marcação de dias com atividades.</string>
+</resources>

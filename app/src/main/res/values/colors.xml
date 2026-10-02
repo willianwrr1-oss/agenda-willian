@@ -1,0 +1,11 @@
+<resources>
+    <color name="white">#FFFFFFFF</color>
+    <color name="bg_app">#F3F4F6</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="text_primary">#1F2937</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="input_stroke">#D1D5DB</color>
+    <color name="accent_primary">#2563EB</color>
+    <color name="accent_secondary">#6A50A3</color>
+    <color name="ic_launcher_background">#2563EB</color>
+</resources>

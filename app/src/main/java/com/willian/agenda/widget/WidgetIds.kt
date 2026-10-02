@@ -1,0 +1,14 @@
+package com.willian.agenda.widget
+
+import com.willian.agenda.R
+
+/** Gerado: ids das 42 células do calendário do widget. */
+object WidgetIds {
+    val rows = intArrayOf(R.id.row_0, R.id.row_1, R.id.row_2, R.id.row_3, R.id.row_4, R.id.row_5)
+    val weekNum = intArrayOf(R.id.wk_0, R.id.wk_1, R.id.wk_2, R.id.wk_3, R.id.wk_4, R.id.wk_5)
+    val weekdayLabels = intArrayOf(R.id.lbl_d0, R.id.lbl_d1, R.id.lbl_d2, R.id.lbl_d3, R.id.lbl_d4, R.id.lbl_d5, R.id.lbl_d6)
+    val cells = intArrayOf(R.id.cell_0, R.id.cell_1, R.id.cell_2, R.id.cell_3, R.id.cell_4, R.id.cell_5, R.id.cell_6, R.id.cell_7, R.id.cell_8, R.id.cell_9, R.id.cell_10, R.id.cell_11, R.id.cell_12, R.id.cell_13, R.id.cell_14, R.id.cell_15, R.id.cell_16, R.id.cell_17, R.id.cell_18, R.id.cell_19, R.id.cell_20, R.id.cell_21, R.id.cell_22, R.id.cell_23, R.id.cell_24, R.id.cell_25, R.id.cell_26, R.id.cell_27, R.id.cell_28, R.id.cell_29, R.id.cell_30, R.id.cell_31, R.id.cell_32, R.id.cell_33, R.id.cell_34, R.id.cell_35, R.id.cell_36, R.id.cell_37, R.id.cell_38, R.id.cell_39, R.id.cell_40, R.id.cell_41)
+    val todayBg = intArrayOf(R.id.today_0, R.id.today_1, R.id.today_2, R.id.today_3, R.id.today_4, R.id.today_5, R.id.today_6, R.id.today_7, R.id.today_8, R.id.today_9, R.id.today_10, R.id.today_11, R.id.today_12, R.id.today_13, R.id.today_14, R.id.today_15, R.id.today_16, R.id.today_17, R.id.today_18, R.id.today_19, R.id.today_20, R.id.today_21, R.id.today_22, R.id.today_23, R.id.today_24, R.id.today_25, R.id.today_26, R.id.today_27, R.id.today_28, R.id.today_29, R.id.today_30, R.id.today_31, R.id.today_32, R.id.today_33, R.id.today_34, R.id.today_35, R.id.today_36, R.id.today_37, R.id.today_38, R.id.today_39, R.id.today_40, R.id.today_41)
+    val dayText = intArrayOf(R.id.day_0, R.id.day_1, R.id.day_2, R.id.day_3, R.id.day_4, R.id.day_5, R.id.day_6, R.id.day_7, R.id.day_8, R.id.day_9, R.id.day_10, R.id.day_11, R.id.day_12, R.id.day_13, R.id.day_14, R.id.day_15, R.id.day_16, R.id.day_17, R.id.day_18, R.id.day_19, R.id.day_20, R.id.day_21, R.id.day_22, R.id.day_23, R.id.day_24, R.id.day_25, R.id.day_26, R.id.day_27, R.id.day_28, R.id.day_29, R.id.day_30, R.id.day_31, R.id.day_32, R.id.day_33, R.id.day_34, R.id.day_35, R.id.day_36, R.id.day_37, R.id.day_38, R.id.day_39, R.id.day_40, R.id.day_41)
+    val dot = intArrayOf(R.id.dot_0, R.id.dot_1, R.id.dot_2, R.id.dot_3, R.id.dot_4, R.id.dot_5, R.id.dot_6, R.id.dot_7, R.id.dot_8, R.id.dot_9, R.id.dot_10, R.id.dot_11, R.id.dot_12, R.id.dot_13, R.id.dot_14, R.id.dot_15, R.id.dot_16, R.id.dot_17, R.id.dot_18, R.id.dot_19, R.id.dot_20, R.id.dot_21, R.id.dot_22, R.id.dot_23, R.id.dot_24, R.id.dot_25, R.id.dot_26, R.id.dot_27, R.id.dot_28, R.id.dot_29, R.id.dot_30, R.id.dot_31, R.id.dot_32, R.id.dot_33, R.id.dot_34, R.id.dot_35, R.id.dot_36, R.id.dot_37, R.id.dot_38, R.id.dot_39, R.id.dot_40, R.id.dot_41)
+}

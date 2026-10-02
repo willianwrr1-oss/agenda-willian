@@ -1,0 +1,112 @@
+package com.willian.agenda.alarm
+
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.willian.agenda.MainActivity
+import com.willian.agenda.R
+import com.willian.agenda.data.Atividade
+import java.time.format.DateTimeFormatter
+
+object Notifications {
+    const val CH_ALERT = "atividades"        // aviso comum (som padrão de notificação)
+    const val CH_ALARM = "alarme"            // alarme tocado pelo serviço (canal silencioso)
+    const val CH_RING = "alarme_sistema"     // reserva: som de alarme tocado pelo próprio canal
+
+    private const val BASE = 10000
+
+    fun notifId(activityId: Long): Int = BASE + (activityId % 100000).toInt()
+
+    fun createChannels(ctx: Context) {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+
+        nm.createNotificationChannel(
+            NotificationChannel(CH_ALERT, "Avisos de atividades", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Aviso na barra de notificações no horário de cada atividade"
+                enableVibration(true)
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_ALARM, "Alarme de atividades", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Notificação exibida enquanto o alarme toca"
+                setSound(null, null)
+                enableVibration(false)
+            }
+        )
+        val audio = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        nm.createNotificationChannel(
+            NotificationChannel(CH_RING, "Alarme (reserva)", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Usado quando o sistema não permite o alarme contínuo"
+                setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), audio)
+                enableVibration(true)
+            }
+        )
+    }
+
+    fun build(ctx: Context, a: Atividade, ringing: Boolean, channel: String): Notification {
+        val id = notifId(a.id)
+        val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+
+        val openIntent = Intent(ctx, MainActivity::class.java)
+        openIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        openIntent.putExtra(MainActivity.EXTRA_STOP_ALARM, true)
+        val open = PendingIntent.getActivity(ctx, id, openIntent, piFlags)
+
+        fun action(act: String, rc: Int): PendingIntent {
+            val i = Intent(ctx, AlarmActionReceiver::class.java).setAction(act)
+                .putExtra(AlarmScheduler.EXTRA_ID, a.id)
+            return PendingIntent.getBroadcast(ctx, id * 10 + rc, i, piFlags)
+        }
+
+        val snoozeIntent = Intent(ctx, SnoozeActivity::class.java)
+        snoozeIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        snoozeIntent.putExtra(AlarmScheduler.EXTRA_ID, a.id)
+        val snoozePi = PendingIntent.getActivity(ctx, id * 10 + 2, snoozeIntent, piFlags)
+
+        val hora = a.time.format(DateTimeFormatter.ofPattern("HH:mm"))
+        val text = if (a.description.isNotBlank()) a.description else "Horário: $hora"
+        val big = if (a.description.isNotBlank()) a.description + "\n\nHorário: " + hora else text
+
+        val b = NotificationCompat.Builder(ctx, channel)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(a.title)
+            .setContentText(text)
+            .setSubText(hora)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(big))
+            .setContentIntent(open)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(if (ringing) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setWhen(System.currentTimeMillis())
+            .setShowWhen(true)
+            .setOngoing(ringing)
+            .setAutoCancel(!ringing)
+            .addAction(0, if (ringing) "Parar" else "Dispensar", action(AlarmActionReceiver.ACTION_STOP, 1))
+            .addAction(0, "Adiar…", snoozePi)
+            .addAction(0, "Concluir", action(AlarmActionReceiver.ACTION_DONE, 3))
+
+        if (ringing) b.setDeleteIntent(action(AlarmActionReceiver.ACTION_STOP, 1))
+        return b.build()
+    }
+
+    @SuppressLint("MissingPermission")
+    fun show(ctx: Context, a: Atividade, ringing: Boolean, channel: String) {
+        val nm = NotificationManagerCompat.from(ctx)
+        if (!nm.areNotificationsEnabled()) return
+        try {
+            nm.notify(notifId(a.id), build(ctx, a, ringing, channel))
+        } catch (_: SecurityException) {
+        }
+    }
+}
