@@ -1,5 +1,6 @@
 package com.willian.agenda.ui
 
+import com.willian.agenda.R
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -64,25 +65,25 @@ class CompletedActivity : AppCompatActivity() {
             .sortedByDescending { it.doneAt ?: LocalDateTime.MIN }
         adapter.submitList(list)
         b.tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
-        b.tvEmpty.text = if (query.isNotBlank()) "Nada encontrado para a busca." else "Nenhuma atividade finalizada ainda."
+        b.tvEmpty.text = getString(if (query.isNotBlank()) R.string.empty_not_found else R.string.empty_completed)
     }
 
     private fun reopen(a: Atividade) {
         AlarmScheduler.reopen(this, a.id)
         CalendarWidgetProvider.refresh(this)
         refresh()
-        Toast.makeText(this, "Atividade reaberta", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.toast_reopened), Toast.LENGTH_SHORT).show()
     }
 
     private fun confirmDelete(a: Atividade) {
         MaterialAlertDialogBuilder(this)
-            .setTitle("Excluir definitivamente?")
+            .setTitle(getString(R.string.dlg_delete_perm))
             .setMessage(a.title)
-            .setPositiveButton("Excluir") { _, _ ->
+            .setPositiveButton(getString(R.string.action_delete)) { _, _ ->
                 db.delete(a.id)
                 refresh()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.action_cancel), null)
             .show()
     }
 }

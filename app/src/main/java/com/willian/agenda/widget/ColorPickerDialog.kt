@@ -1,5 +1,6 @@
 package com.willian.agenda.widget
 
+import com.willian.agenda.R
 import android.content.Context
 import android.graphics.Color
 import android.text.Editable
@@ -57,7 +58,7 @@ object ColorPickerDialog {
             updating = false
         }
 
-        val labels = arrayOf("Vermelho", "Verde", "Azul")
+        val labels = arrayOf(ctx.getString(R.string.color_red), ctx.getString(R.string.color_green), ctx.getString(R.string.color_blue))
         for (i in 0..2) {
             val t = TextView(ctx)
             t.text = labels[i]
@@ -115,8 +116,8 @@ object ColorPickerDialog {
         MaterialAlertDialogBuilder(ctx)
             .setTitle(title)
             .setView(root)
-            .setPositiveButton("OK") { _, _ -> onPicked(color) }
-            .setNegativeButton("Cancelar", null)
+            .setPositiveButton(ctx.getString(R.string.action_ok)) { _, _ -> onPicked(color) }
+            .setNegativeButton(ctx.getString(R.string.action_cancel), null)
             .show()
     }
 }

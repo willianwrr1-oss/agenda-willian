@@ -1,5 +1,6 @@
 package com.willian.agenda.widget
 
+import com.willian.agenda.ui.Lang
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
@@ -37,21 +38,21 @@ class WidgetConfigActivity : AppCompatActivity() {
         s = WidgetPrefs.load(this, widgetId)
         items = ActivityDb.of(this).all().filter { !it.done }
 
-        addColorRow("Fundo") { s.bgColor to { c: Int -> s.bgColor = c } }
-        addColorRow("Texto dos dias") { s.textColor to { c: Int -> s.textColor = c } }
-        addColorRow("Cabeçalho (mês e dias da semana)") { s.headerColor to { c: Int -> s.headerColor = c } }
-        addColorRow("Sábados e domingos") { s.weekendColor to { c: Int -> s.weekendColor = c } }
-        addColorRow("Número das semanas") { s.weekNumColor to { c: Int -> s.weekNumColor = c } }
-        addColorRow("Destaque do dia atual") { s.todayBg to { c: Int -> s.todayBg = c } }
-        addColorRow("Texto do dia atual") { s.todayText to { c: Int -> s.todayText = c } }
-        addColorRow("Bolinha de atividade") { s.dotColor to { c: Int -> s.dotColor = c } }
+        addColorRow(getString(R.string.wc_bg)) { s.bgColor to { c: Int -> s.bgColor = c } }
+        addColorRow(getString(R.string.wc_text_days)) { s.textColor to { c: Int -> s.textColor = c } }
+        addColorRow(getString(R.string.wc_header)) { s.headerColor to { c: Int -> s.headerColor = c } }
+        addColorRow(getString(R.string.wc_weekend)) { s.weekendColor to { c: Int -> s.weekendColor = c } }
+        addColorRow(getString(R.string.wc_weeknum)) { s.weekNumColor to { c: Int -> s.weekNumColor = c } }
+        addColorRow(getString(R.string.wc_today_bg)) { s.todayBg to { c: Int -> s.todayBg = c } }
+        addColorRow(getString(R.string.wc_today_text)) { s.todayText to { c: Int -> s.todayText = c } }
+        addColorRow(getString(R.string.wc_dot_color)) { s.dotColor to { c: Int -> s.dotColor = c } }
 
         // Transparência (progresso = % transparente)
         b.sbTransparency.max = 100
         b.sbTransparency.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                 s.bgOpacity = 100 - p
-                b.tvTransparency.text = "Transparência do fundo: $p%"
+                b.tvTransparency.text = getString(R.string.wc_transparency, p)
                 if (fromUser) refreshPreview()
             }
 
@@ -64,7 +65,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         b.sbFont.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                 s.fontSp = 8 + p
-                b.tvFont.text = "Tamanho da fonte: ${s.fontSp} sp"
+                b.tvFont.text = getString(R.string.wc_font_size, s.fontSp)
                 if (fromUser) refreshPreview()
             }
 
@@ -77,7 +78,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         b.sbDotSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                 s.dotSize = p
-                b.tvDotSize.text = "Tamanho da bolinha: ${DotSizes.dp[p]} dp"
+                b.tvDotSize.text = getString(R.string.wc_dot_size, DotSizes.dp[p])
                 if (fromUser) refreshPreview()
             }
 
@@ -132,11 +133,11 @@ class WidgetConfigActivity : AppCompatActivity() {
     /** Joga os valores de [s] nos controles e redesenha a prévia. */
     private fun syncControls() {
         b.sbTransparency.progress = 100 - s.bgOpacity
-        b.tvTransparency.text = "Transparência do fundo: ${100 - s.bgOpacity}%"
+        b.tvTransparency.text = getString(R.string.wc_transparency, 100 - s.bgOpacity)
         b.sbFont.progress = s.fontSp - 8
-        b.tvFont.text = "Tamanho da fonte: ${s.fontSp} sp"
+        b.tvFont.text = getString(R.string.wc_font_size, s.fontSp)
         b.sbDotSize.progress = s.dotSize.coerceIn(0, DotSizes.dp.size - 1)
-        b.tvDotSize.text = "Tamanho da bolinha: ${DotSizes.dp[s.dotSize.coerceIn(0, DotSizes.dp.size - 1)]} dp"
+        b.tvDotSize.text = getString(R.string.wc_dot_size, DotSizes.dp[s.dotSize.coerceIn(0, DotSizes.dp.size - 1)])
         b.swWeek.isChecked = s.showWeekNumbers
         b.swDots.isChecked = s.showDots
         b.rgFirst.check(if (s.firstDay == 1) R.id.rbMon else R.id.rbSun)

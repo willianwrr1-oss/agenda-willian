@@ -33,7 +33,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="Agenda\nCronograma de Atividades"
+                android:text="@string/title_header"
                 android:textColor="@color/accent_primary"
                 android:textSize="19sp"
                 android:textStyle="bold" />
@@ -43,7 +43,7 @@
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Menu"
+                android:contentDescription="@string/cd_menu"
                 android:src="@drawable/ic_more" />
         </LinearLayout>
 
@@ -111,8 +111,8 @@
                     android:id="@+id/dateClock"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:format12Hour="EEEE, d 'de' MMMM"
-                    android:format24Hour="EEEE, d 'de' MMMM"
+                    android:format12Hour="@string/fmt_clock_date"
+                    android:format24Hour="@string/fmt_clock_date"
                     android:textColor="@color/text_secondary"
                     android:textSize="15sp" />
             </LinearLayout>
@@ -123,7 +123,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Nome da Atividade"
+            android:text="@string/label_activity_name"
             android:textColor="@color/text_primary"
             android:textSize="17sp"
             android:textStyle="bold" />
@@ -134,7 +134,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_input"
-            android:hint="Insira a atividade"
+            android:hint="@string/hint_activity"
             android:importantForAutofill="no"
             android:inputType="textCapSentences"
             android:maxLines="2"
@@ -147,7 +147,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:text="Descrição (opcional)"
+            android:text="@string/label_description"
             android:textColor="@color/text_primary"
             android:textSize="17sp"
             android:textStyle="bold" />
@@ -159,7 +159,7 @@
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_input"
             android:gravity="top|start"
-            android:hint="Detalhes, local, observações…"
+            android:hint="@string/hint_description"
             android:importantForAutofill="no"
             android:inputType="textMultiLine|textCapSentences"
             android:minLines="3"
@@ -182,7 +182,7 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Data"
+                android:text="@string/btn_date"
                 android:textAllCaps="false"
                 android:textSize="15sp"
                 android:textStyle="bold"
@@ -197,7 +197,7 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Hora"
+                android:text="@string/btn_time"
                 android:textAllCaps="false"
                 android:textSize="15sp"
                 android:textStyle="bold"
@@ -226,7 +226,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Tocar Som"
+                android:text="@string/cb_play_sound"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp" />
 
@@ -240,7 +240,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="end"
-                    android:text="Repetir Agenda"
+                    android:text="@string/label_repeat"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -273,7 +273,7 @@
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Alterar som"
+                android:text="@string/btn_change_sound"
                 android:textAllCaps="false" />
         </LinearLayout>
 
@@ -284,7 +284,7 @@
             android:layout_marginTop="12dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="+ Adicionar Atividade"
+            android:text="@string/btn_add_activity"
             android:textAllCaps="false"
             android:textSize="16sp"
             android:textStyle="bold"
@@ -296,7 +296,7 @@
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Cancelar edição"
+            android:text="@string/btn_cancel_edit"
             android:textAllCaps="false"
             android:visibility="gone" />
 
@@ -312,7 +312,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Lista de Atividades"
+                android:text="@string/title_activity_list"
                 android:textColor="@color/text_primary"
                 android:textSize="24sp"
                 android:textStyle="bold" />
@@ -322,7 +322,7 @@
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Finalizadas"
+                android:text="@string/btn_finished"
                 android:textAllCaps="false" />
         </LinearLayout>
 
@@ -334,7 +334,7 @@
             android:background="@drawable/bg_input"
             android:drawableStart="@drawable/ic_search"
             android:drawablePadding="10dp"
-            android:hint="Buscar atividades"
+            android:hint="@string/hint_search"
             android:imeOptions="actionSearch"
             android:importantForAutofill="no"
             android:inputType="text"
@@ -366,7 +366,7 @@
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Limpar dia"
+                android:text="@string/btn_clear_day"
                 android:textAllCaps="false" />
         </LinearLayout>
 

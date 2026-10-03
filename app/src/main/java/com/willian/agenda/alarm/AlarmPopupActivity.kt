@@ -1,5 +1,6 @@
 package com.willian.agenda.alarm
 
+import com.willian.agenda.R
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -40,29 +41,29 @@ class AlarmPopupActivity : AppCompatActivity() {
 
         b.btnPopupSnooze.setOnClickListener {
             AlarmControl.snooze(this, activityId, 5)
-            Toast.makeText(this, "Novo aviso em 5 minutos", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_snoozed, 5), Toast.LENGTH_SHORT).show()
             finish()
         }
         b.btnPopupMore.setOnClickListener {
             val mins = intArrayOf(10, 15, 20)
             MaterialAlertDialogBuilder(this)
-                .setTitle("Adiar aviso por…")
-                .setItems(arrayOf("10 minutos", "15 minutos", "20 minutos")) { _, which ->
+                .setTitle(getString(R.string.snooze_title))
+                .setItems(mins.map { getString(R.string.minutes_n, it) }.toTypedArray()) { _, which ->
                     AlarmControl.snooze(this, activityId, mins[which])
-                    Toast.makeText(this, "Novo aviso em ${mins[which]} minutos", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.toast_snoozed, mins[which]), Toast.LENGTH_SHORT).show()
                     finish()
                 }
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(getString(R.string.action_cancel), null)
                 .show()
         }
         b.btnPopupDone.setOnClickListener {
             AlarmControl.complete(this, activityId)
-            Toast.makeText(this, "Atividade concluída", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_completed), Toast.LENGTH_SHORT).show()
             finish()
         }
         b.btnPopupKeep.setOnClickListener {
             AlarmControl.keep(this, activityId)
-            Toast.makeText(this, "Mantida na lista, sem novo aviso", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_kept), Toast.LENGTH_SHORT).show()
             finish()
         }
 
@@ -78,7 +79,7 @@ class AlarmPopupActivity : AppCompatActivity() {
     private fun bind(i: Intent) {
         activityId = i.getLongExtra(AlarmScheduler.EXTRA_ID, AlarmScheduler.TEST_ID)
         val a = if (activityId == AlarmScheduler.TEST_ID) {
-            AlarmScheduler.testActivity(i.getBooleanExtra(AlarmScheduler.EXTRA_TEST_SOUND, true))
+            AlarmScheduler.testActivity(this, i.getBooleanExtra(AlarmScheduler.EXTRA_TEST_SOUND, true))
         } else {
             ActivityDb.of(this).get(activityId)
         }
@@ -87,7 +88,7 @@ class AlarmPopupActivity : AppCompatActivity() {
             return
         }
         b.tvPopupTitle.text = a.title
-        b.tvPopupTime.text = "Marcada para as " + a.time.format(DateTimeFormatter.ofPattern("HH:mm"))
+        b.tvPopupTime.text = getString(R.string.popup_scheduled_for, a.time.format(DateTimeFormatter.ofPattern("HH:mm")))
         b.tvPopupDesc.text = a.description
         b.tvPopupDesc.visibility = if (a.description.isBlank()) View.GONE else View.VISIBLE
     }

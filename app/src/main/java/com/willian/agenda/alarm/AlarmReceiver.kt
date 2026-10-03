@@ -25,7 +25,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val isTest = id == AlarmScheduler.TEST_ID
 
         val a: Atividade = if (isTest) {
-            AlarmScheduler.testActivity(testSound)
+            AlarmScheduler.testActivity(ctx, testSound)
         } else {
             ActivityDb.of(ctx).get(id) ?: return
         }

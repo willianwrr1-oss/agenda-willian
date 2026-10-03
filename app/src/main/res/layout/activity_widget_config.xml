@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Configurar widget"
+            android:text="@string/wc_title"
             android:textColor="@color/accent_primary"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Temas rápidos"
+            android:text="@string/wc_quick_themes"
             android:textColor="@color/text_primary"
             android:textSize="17sp"
             android:textStyle="bold" />
@@ -46,7 +46,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Claro"
+                android:text="@string/theme_light"
                 android:textAllCaps="false" />
 
             <com.google.android.material.button.MaterialButton
@@ -56,7 +56,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:text="Escuro"
+                android:text="@string/theme_dark"
                 android:textAllCaps="false" />
 
             <com.google.android.material.button.MaterialButton
@@ -66,7 +66,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:text="Vidro"
+                android:text="@string/theme_glass"
                 android:textAllCaps="false" />
         </LinearLayout>
 
@@ -74,7 +74,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Cores"
+            android:text="@string/wc_colors"
             android:textColor="@color/text_primary"
             android:textSize="17sp"
             android:textStyle="bold" />
@@ -129,7 +129,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Mostrar número das semanas"
+            android:text="@string/wc_show_weeks"
             android:textColor="@color/text_primary"
             android:textSize="16sp" />
 
@@ -137,7 +137,7 @@
             android:id="@+id/swDots"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Bolinha nos dias com atividade"
+            android:text="@string/wc_show_dots"
             android:textColor="@color/text_primary"
             android:textSize="16sp" />
 
@@ -145,7 +145,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="A semana começa em"
+            android:text="@string/wc_week_starts"
             android:textColor="@color/text_primary"
             android:textSize="16sp" />
 
@@ -159,7 +159,7 @@
                 android:id="@+id/rbSun"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Domingo"
+                android:text="@string/wc_sunday"
                 android:textColor="@color/text_primary" />
 
             <RadioButton
@@ -167,7 +167,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:text="Segunda-feira"
+                android:text="@string/wc_monday"
                 android:textColor="@color/text_primary" />
         </RadioGroup>
 
@@ -177,7 +177,7 @@
             android:layout_height="56dp"
             android:layout_marginTop="16dp"
             android:layout_marginBottom="16dp"
-            android:text="Salvar widget"
+            android:text="@string/wc_save"
             android:textAllCaps="false"
             android:textSize="17sp"
             android:textStyle="bold"

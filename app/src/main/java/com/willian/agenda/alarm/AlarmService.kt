@@ -40,7 +40,7 @@ class AlarmService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val id = intent?.getLongExtra(AlarmScheduler.EXTRA_ID, -1L) ?: -1L
         val a: Atividade? = if (id == AlarmScheduler.TEST_ID) {
-            AlarmScheduler.testActivity(intent?.getBooleanExtra(AlarmScheduler.EXTRA_TEST_SOUND, true) ?: true)
+            AlarmScheduler.testActivity(this, intent?.getBooleanExtra(AlarmScheduler.EXTRA_TEST_SOUND, true) ?: true)
         } else {
             ActivityDb.of(this).get(id)
         }

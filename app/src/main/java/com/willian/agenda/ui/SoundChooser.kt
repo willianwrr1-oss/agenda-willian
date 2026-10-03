@@ -1,5 +1,6 @@
 package com.willian.agenda.ui
 
+import com.willian.agenda.R
 import android.app.Activity
 import android.content.Intent
 import android.media.RingtoneManager
@@ -37,7 +38,7 @@ class SoundChooser(private val act: ComponentActivity) {
                     } catch (_: Exception) {
                         null
                     }
-                    callback?.invoke(uri.toString(), title ?: "Toque do sistema")
+                    callback?.invoke(uri.toString(), title ?: act.getString(R.string.sound_system_default_title))
                 }
             }
         }
@@ -45,15 +46,15 @@ class SoundChooser(private val act: ComponentActivity) {
     fun show(defaultLabel: String, onPicked: (uri: String?, name: String?) -> Unit) {
         callback = onPicked
         MaterialAlertDialogBuilder(act)
-            .setTitle("Som do alarme")
+            .setTitle(act.getString(R.string.set_sound_title))
             .setItems(
-                arrayOf("Toque do sistema…", "Arquivo de áudio do celular…", defaultLabel)
+                arrayOf(act.getString(R.string.sc_system), act.getString(R.string.sc_file), defaultLabel)
             ) { _, which ->
                 when (which) {
                     0 -> {
                         val i = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
                         i.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-                        i.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Escolha o som do alarme")
+                        i.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, act.getString(R.string.sc_pick_title))
                         i.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
                         i.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
                         ringtonePicker.launch(i)
@@ -62,19 +63,19 @@ class SoundChooser(private val act: ComponentActivity) {
                     else -> onPicked(null, null)
                 }
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(act.getString(R.string.action_cancel), null)
             .show()
     }
 
     private fun importAsync(uri: Uri) {
-        Toast.makeText(act, "Copiando áudio…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(act, act.getString(R.string.sc_copying), Toast.LENGTH_SHORT).show()
         Thread {
             val r = Sounds.importFile(act.applicationContext, uri)
             act.runOnUiThread {
                 if (r != null) {
                     callback?.invoke(r.first, r.second)
                 } else {
-                    Toast.makeText(act, "Não foi possível usar este arquivo (máximo 25 MB).", Toast.LENGTH_LONG).show()
+                    Toast.makeText(act, act.getString(R.string.sc_error), Toast.LENGTH_LONG).show()
                 }
             }
         }.start()

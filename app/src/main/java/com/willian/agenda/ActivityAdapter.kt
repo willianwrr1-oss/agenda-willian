@@ -14,9 +14,9 @@ import com.willian.agenda.data.Repeat
 import com.willian.agenda.data.Schedule
 import com.willian.agenda.databinding.ItemActivityBinding
 import com.willian.agenda.ui.AppTheme
+import com.willian.agenda.ui.Lang
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * Lista usada nas duas telas. Em [completed] = true o botão principal vira "reabrir"
@@ -36,18 +36,17 @@ class ActivityAdapter(
 
     class VH(val b: ItemActivityBinding) : RecyclerView.ViewHolder(b.root)
 
-    private val pt = Locale("pt", "BR")
-    private val fDate = DateTimeFormatter.ofPattern("dd/MM/yyyy", pt)
-    private val fTime = DateTimeFormatter.ofPattern("HH:mm", pt)
-    private val fNext = DateTimeFormatter.ofPattern("EEE, dd/MM 'às' HH:mm", pt)
-    private val fDone = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm", pt)
-
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
         VH(ItemActivityBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(h: VH, position: Int) {
         val a = getItem(position)
         val ctx = h.b.root.context
+        val loc = Lang.locale(ctx)
+        val fDate = DateTimeFormatter.ofPattern("dd/MM/yyyy", loc)
+        val fTime = DateTimeFormatter.ofPattern("HH:mm", loc)
+        val fNext = DateTimeFormatter.ofPattern(ctx.getString(R.string.fmt_next), loc)
+        val fDone = DateTimeFormatter.ofPattern(ctx.getString(R.string.fmt_done), loc)
         val secondary = ContextCompat.getColor(ctx, R.color.text_secondary)
 
         h.b.tvTitle.text = a.title
@@ -59,27 +58,33 @@ class ActivityAdapter(
         h.b.tvDesc.text = a.description
         h.b.tvDesc.visibility = if (a.description.isBlank()) View.GONE else View.VISIBLE
 
-        val parts = mutableListOf("${a.date.format(fDate)} às ${a.time.format(fTime)}")
-        if (a.repeat != Repeat.NONE) parts.add("🔁 ${a.repeat.label}")
-        if (a.sound) parts.add(if (a.soundName != null) "🔔 Alarme (${a.soundName})" else "🔔 Alarme")
+        val parts = mutableListOf(ctx.getString(R.string.info_datetime, a.date.format(fDate), a.time.format(fTime)))
+        if (a.repeat != Repeat.NONE) parts.add("🔁 " + ctx.getString(a.repeat.labelRes))
+        if (a.sound) {
+            parts.add(
+                if (a.soundName != null) ctx.getString(R.string.info_alarm_named, a.soundName)
+                else ctx.getString(R.string.info_alarm)
+            )
+        }
         h.b.tvInfo.text = parts.joinToString("  ·  ")
 
         if (completed) {
-            h.b.tvNext.text = "Concluída em " + (a.doneAt?.format(fDone) ?: "—")
+            h.b.tvNext.text = ctx.getString(R.string.item_done_at, a.doneAt?.format(fDone) ?: "—")
             h.b.tvNext.setTextColor(secondary)
         } else {
             val next = Schedule.next(a, LocalDateTime.now())
             if (next != null) {
-                h.b.tvNext.text = "Próximo aviso: ${next.format(fNext)}"
+                h.b.tvNext.text = ctx.getString(R.string.item_next_alert, next.format(fNext))
                 h.b.tvNext.setTextColor(AppTheme.primary(ctx))
             } else {
-                h.b.tvNext.text = "Atrasada — toque para editar ou conclua"
+                h.b.tvNext.text = ctx.getString(R.string.item_overdue)
                 h.b.tvNext.setTextColor(0xFFDC2626.toInt())
             }
         }
 
         h.b.btnAction.setImageResource(if (completed) R.drawable.ic_undo else R.drawable.ic_check)
-        h.b.btnAction.contentDescription = if (completed) "Reabrir atividade" else "Concluir atividade"
+        h.b.btnAction.contentDescription =
+            ctx.getString(if (completed) R.string.cd_reopen else R.string.cd_complete_activity)
         h.b.btnAction.imageTintList = ColorStateList.valueOf(AppTheme.primary(ctx))
 
         h.b.root.setOnClickListener { onClick(a) }

@@ -17,7 +17,7 @@
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Voltar"
+            android:contentDescription="@string/cd_back"
             android:src="@drawable/ic_back" />
 
         <TextView
@@ -26,7 +26,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="Atividades finalizadas"
+            android:text="@string/completed_title"
             android:textColor="@color/accent_primary"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -40,7 +40,7 @@
         android:background="@drawable/bg_input"
         android:drawableStart="@drawable/ic_search"
         android:drawablePadding="10dp"
-        android:hint="Buscar nas finalizadas"
+        android:hint="@string/hint_search_completed"
         android:imeOptions="actionSearch"
         android:importantForAutofill="no"
         android:inputType="text"

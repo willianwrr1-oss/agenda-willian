@@ -1,5 +1,6 @@
 package com.willian.agenda
 
+import com.willian.agenda.ui.Lang
 import android.Manifest
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
@@ -63,9 +64,9 @@ class MainActivity : AppCompatActivity() {
     private var selSoundName: String? = null
     private val soundChooser = SoundChooser(this)
 
-    private val pt = Locale("pt", "BR")
-    private val fWhen = DateTimeFormatter.ofPattern("EEEE, dd/MM/yyyy 'às' HH:mm", pt)
-    private val fDate = DateTimeFormatter.ofPattern("dd/MM/yyyy", pt)
+    private val loc: java.util.Locale get() = Lang.locale(this)
+    private val fWhen: DateTimeFormatter get() = DateTimeFormatter.ofPattern(getString(R.string.fmt_when), loc)
+    private val fDate: DateTimeFormatter get() = DateTimeFormatter.ofPattern("dd/MM/yyyy", loc)
 
     private val notifPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -79,7 +80,7 @@ class MainActivity : AppCompatActivity() {
         suggestDateTime()
 
         b.spRepeat.adapter = ArrayAdapter(
-            this, android.R.layout.simple_spinner_dropdown_item, Repeat.values().map { it.label }
+            this, android.R.layout.simple_spinner_dropdown_item, Repeat.values().map { getString(it.labelRes) }
         )
 
         adapter = ActivityAdapter(
@@ -128,7 +129,7 @@ class MainActivity : AppCompatActivity() {
             b.rowSound.visibility = if (checked) View.VISIBLE else View.GONE
         }
         b.btnSound.setOnClickListener {
-            soundChooser.show("Usar o som padrão do app") { uri, name ->
+            soundChooser.show(getString(R.string.sound_use_default_app)) { uri, name ->
                 selSoundUri = uri
                 selSoundName = name
                 updateSoundLabel()
@@ -180,9 +181,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateSoundLabel() {
         val appDefault = Sounds.defaultName(this)
-        b.tvSound.text = "Som: " + (
-            selSoundName ?: if (appDefault != null) "padrão do app ($appDefault)" else "padrão do app"
-        )
+        val named = selSoundName
+        b.tvSound.text = when {
+            named != null -> getString(R.string.sound_label_named, named)
+            appDefault != null -> getString(R.string.sound_label_app_default_named, appDefault)
+            else -> getString(R.string.sound_label_app_default)
+        }
     }
 
     private fun suggestDateTime() {
@@ -221,7 +225,7 @@ class MainActivity : AppCompatActivity() {
     private fun save() {
         val title = b.etTitle.text.toString().trim()
         if (title.isEmpty()) {
-            b.etTitle.error = "Informe o nome da atividade"
+            b.etTitle.error = getString(R.string.err_enter_name)
             b.etTitle.requestFocus()
             return
         }
@@ -251,9 +255,9 @@ class MainActivity : AppCompatActivity() {
             false
         }
         val msg = when {
-            scheduleError != null -> "Atividade salva, mas o alarme não foi agendado: $scheduleError"
-            scheduled -> "Atividade salva. Aviso agendado!"
-            else -> "Salva, mas o horário já passou (sem aviso)."
+            scheduleError != null -> getString(R.string.toast_saved_sched_error, scheduleError)
+            scheduled -> getString(R.string.toast_saved_ok)
+            else -> getString(R.string.toast_saved_past)
         }
         Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
@@ -281,7 +285,7 @@ class MainActivity : AppCompatActivity() {
         selSoundName = a.soundName
         updateSoundLabel()
         b.spRepeat.setSelection(a.repeat.ordinal)
-        b.btnAdd.text = "Salvar alterações"
+        b.btnAdd.text = getString(R.string.btn_save_changes)
         b.btnCancelEdit.visibility = View.VISIBLE
         updateWhen()
         b.scrollView.smoothScrollTo(0, 0)
@@ -298,7 +302,7 @@ class MainActivity : AppCompatActivity() {
         updateSoundLabel()
         b.spRepeat.setSelection(0)
         suggestDateTime()
-        b.btnAdd.text = "+ Adicionar Atividade"
+        b.btnAdd.text = getString(R.string.btn_add_activity)
         b.btnCancelEdit.visibility = View.GONE
         updateWhen()
     }
@@ -309,14 +313,14 @@ class MainActivity : AppCompatActivity() {
             if (editing?.id == a.id) clearForm()
             refresh()
             CalendarWidgetProvider.refresh(this)
-            Toast.makeText(this, "Atividade concluída", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_completed), Toast.LENGTH_SHORT).show()
         }
         if (a.repeat != Repeat.NONE) {
             MaterialAlertDialogBuilder(this)
-                .setTitle("Concluir atividade?")
-                .setMessage("\"${a.title}\" se repete (${a.repeat.label.lowercase(pt)}). Concluir encerra todas as próximas repetições.")
-                .setPositiveButton("Concluir") { _, _ -> doIt() }
-                .setNegativeButton("Cancelar", null)
+                .setTitle(getString(R.string.dlg_complete_title))
+                .setMessage(getString(R.string.dlg_complete_repeating, a.title, getString(a.repeat.labelRes).lowercase(loc)))
+                .setPositiveButton(getString(R.string.action_done)) { _, _ -> doIt() }
+                .setNegativeButton(getString(R.string.action_cancel), null)
                 .show()
         } else {
             doIt()
@@ -325,16 +329,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun confirmDelete(a: Atividade) {
         MaterialAlertDialogBuilder(this)
-            .setTitle("Excluir atividade?")
+            .setTitle(getString(R.string.dlg_delete_title))
             .setMessage(a.title)
-            .setPositiveButton("Excluir") { _, _ ->
+            .setPositiveButton(getString(R.string.action_delete)) { _, _ ->
                 AlarmScheduler.cancel(this, a.id)
                 db.delete(a.id)
                 if (editing?.id == a.id) clearForm()
                 refresh()
                 CalendarWidgetProvider.refresh(this)
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.action_cancel), null)
             .show()
     }
 
@@ -350,13 +354,15 @@ class MainActivity : AppCompatActivity() {
         adapter.submitList(sorted)
 
         b.filterBar.visibility = if (f != null) View.VISIBLE else View.GONE
-        if (f != null) b.tvFilter.text = "Mostrando o dia ${f.format(fDate)}"
+        if (f != null) b.tvFilter.text = getString(R.string.filter_showing_day, f.format(fDate))
         b.tvEmpty.visibility = if (sorted.isEmpty()) View.VISIBLE else View.GONE
-        b.tvEmpty.text = when {
-            query.isNotBlank() -> "Nada encontrado para a busca."
-            f != null -> "Nenhuma atividade neste dia."
-            else -> "Nenhuma atividade pendente."
-        }
+        b.tvEmpty.text = getString(
+            when {
+                query.isNotBlank() -> R.string.empty_not_found
+                f != null -> R.string.empty_day
+                else -> R.string.empty_pending
+            }
+        )
     }
 
     /** Mostra um aviso amarelo quando algo impede os avisos de aparecerem. */
@@ -365,8 +371,8 @@ class MainActivity : AppCompatActivity() {
         val exactOk = AlarmScheduler.canScheduleExact(this)
         when {
             !notifOk -> {
-                b.tvPerm.text = "As notificações deste app estão desativadas, então nenhum aviso vai aparecer."
-                b.btnFixPerm.text = "Ativar notificações"
+                b.tvPerm.text = getString(R.string.perm_notif_text)
+                b.btnFixPerm.text = getString(R.string.perm_notif_btn)
                 fixPermAction = {
                     startActivity(
                         Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -376,8 +382,8 @@ class MainActivity : AppCompatActivity() {
                 b.bannerPerm.visibility = View.VISIBLE
             }
             !exactOk -> {
-                b.tvPerm.text = "O Android bloqueou alarmes em horário exato. Os avisos podem atrasar."
-                b.btnFixPerm.text = "Permitir alarmes exatos"
+                b.tvPerm.text = getString(R.string.perm_exact_text)
+                b.btnFixPerm.text = getString(R.string.perm_exact_btn)
                 fixPermAction = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         startActivity(
@@ -389,8 +395,8 @@ class MainActivity : AppCompatActivity() {
                 b.bannerPerm.visibility = View.VISIBLE
             }
             !Settings.canDrawOverlays(this) -> {
-                b.tvPerm.text = "Para o pop-up do alarme aparecer sobre outros apps, permita “Exibir sobre outros apps”."
-                b.btnFixPerm.text = "Permitir pop-up"
+                b.tvPerm.text = getString(R.string.perm_overlay_text)
+                b.btnFixPerm.text = getString(R.string.perm_overlay_btn)
                 fixPermAction = {
                     startActivity(
                         Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
@@ -407,22 +413,22 @@ class MainActivity : AppCompatActivity() {
     private fun showCrashIfAny() {
         val log = CrashLog.last(this) ?: return
         MaterialAlertDialogBuilder(this)
-            .setTitle("O app fechou por um erro")
+            .setTitle(getString(R.string.crash_title))
             .setMessage(log.take(1500))
-            .setPositiveButton("Copiar erro") { _, _ ->
+            .setPositiveButton(getString(R.string.crash_copy)) { _, _ ->
                 val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("erro", log))
                 CrashLog.clear(this)
-                Toast.makeText(this, "Erro copiado", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.crash_copied), Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Fechar") { _, _ -> CrashLog.clear(this) }
+            .setNegativeButton(getString(R.string.action_close)) { _, _ -> CrashLog.clear(this) }
             .show()
     }
 
     private fun showMenu() {
         val popup = PopupMenu(this, b.btnMenu)
-        popup.menu.add(0, 1, 0, "Atividades finalizadas")
-        popup.menu.add(0, 2, 1, "Configurações")
+        popup.menu.add(0, 1, 0, getString(R.string.completed_title))
+        popup.menu.add(0, 2, 1, getString(R.string.set_title))
         popup.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> startActivity(Intent(this, CompletedActivity::class.java))

@@ -1,5 +1,6 @@
 package com.willian.agenda.widget
 
+import com.willian.agenda.ui.Lang
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
@@ -19,7 +20,6 @@ import java.time.temporal.IsoFields
 import java.util.Locale
 
 object WidgetRenderer {
-    private val PT = Locale("pt", "BR")
     private const val OPAQUE = 0xFF shl 24
     private val DOT_RES = intArrayOf(
         R.drawable.dot_0, R.drawable.dot_1, R.drawable.dot_2,
@@ -38,6 +38,8 @@ object WidgetRenderer {
         interactive: Boolean = true
     ): RemoteViews {
         val rv = RemoteViews(ctx.packageName, R.layout.widget_calendar)
+        val c = Lang.wrap(ctx)           // textos no idioma escolhido no app
+        val loc = Lang.locale(ctx)
         val today = LocalDate.now()
         val month = YearMonth.from(today).plusMonths(offset.toLong())
         val first = month.atDay(1)
@@ -58,8 +60,8 @@ object WidgetRenderer {
         rv.setInt(R.id.widget_bg, "setImageAlpha", s.bgOpacity * 255 / 100)
 
         // Cabeçalho
-        val title = month.month.getDisplayName(TextStyle.FULL, PT)
-            .replaceFirstChar { it.uppercase(PT) } + " " + month.year
+        val title = month.month.getDisplayName(TextStyle.FULL, loc)
+            .replaceFirstChar { it.uppercase(loc) } + " " + month.year
         rv.setTextViewText(R.id.tv_title, title)
         rv.setTextColor(R.id.tv_title, s.headerColor)
         size(R.id.tv_title, sp * 1.7f)
@@ -72,11 +74,12 @@ object WidgetRenderer {
         size(R.id.btn_next, sp * 1.6f)
 
         // Dias da semana
-        val names = if (s.firstDay == 0) {
-            listOf("D", "S", "T", "Q", "Q", "S", "S")
-        } else {
-            listOf("S", "T", "Q", "Q", "S", "S", "D")
-        }
+        val allDays = listOf(
+            R.string.wd_sun, R.string.wd_mon, R.string.wd_tue, R.string.wd_wed,
+            R.string.wd_thu, R.string.wd_fri, R.string.wd_sat
+        )
+        val order = if (s.firstDay == 0) allDays else allDays.drop(1) + allDays.first()
+        val names = order.map { c.getString(it) }
         for (i in 0..6) {
             val weekend = if (s.firstDay == 0) (i == 0 || i == 6) else (i >= 5)
             val id = WidgetIds.weekdayLabels[i]
@@ -86,7 +89,9 @@ object WidgetRenderer {
         }
         val wkVis = if (s.showWeekNumbers) View.VISIBLE else View.GONE
         rv.setViewVisibility(R.id.lbl_wk, wkVis)
-        rv.setTextViewText(R.id.lbl_wk, "Sem")
+        rv.setTextViewText(R.id.lbl_wk, c.getString(R.string.w_week))
+        rv.setTextViewText(R.id.btn_cfg, c.getString(R.string.w_cfg))
+        rv.setTextViewText(R.id.btn_today, c.getString(R.string.w_today))
         rv.setTextColor(R.id.lbl_wk, s.weekNumColor)
         size(R.id.lbl_wk, sp * 0.8f)
 

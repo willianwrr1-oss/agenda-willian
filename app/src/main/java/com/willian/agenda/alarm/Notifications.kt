@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.willian.agenda.MainActivity
 import com.willian.agenda.R
 import com.willian.agenda.data.Atividade
+import com.willian.agenda.ui.Lang
 import java.time.format.DateTimeFormatter
 
 object Notifications {
@@ -27,19 +28,20 @@ object Notifications {
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
+        val c = Lang.wrap(ctx)
         // Remove os canais da versão anterior (as configurações de um canal não mudam depois de criado).
         listOf("atividades", "alarme", "alarme_sistema").forEach { nm.deleteNotificationChannel(it) }
 
         nm.createNotificationChannel(
-            NotificationChannel(CH_ALERT, "Avisos de atividades", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Aviso na barra de notificações no horário de cada atividade"
+            NotificationChannel(CH_ALERT, c.getString(R.string.notif_ch_alert_name), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = c.getString(R.string.notif_ch_alert_desc)
                 enableVibration(false) // a vibração é feita pelo app (Vibe), com prioridade de alarme
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_ALARM, "Alarme de atividades", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Notificação exibida enquanto o alarme toca"
+            NotificationChannel(CH_ALARM, c.getString(R.string.notif_ch_alarm_name), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = c.getString(R.string.notif_ch_alarm_desc)
                 setSound(null, null)
                 enableVibration(false)
             }
@@ -49,8 +51,8 @@ object Notifications {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
         nm.createNotificationChannel(
-            NotificationChannel(CH_RING, "Alarme (reserva)", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Usado quando o sistema não permite o alarme contínuo"
+            NotificationChannel(CH_RING, c.getString(R.string.notif_ch_ring_name), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = c.getString(R.string.notif_ch_ring_desc)
                 setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), audio)
                 enableVibration(false)
             }
@@ -83,9 +85,11 @@ object Notifications {
         snoozeIntent.putExtra(AlarmScheduler.EXTRA_ID, a.id)
         val snoozePi = PendingIntent.getActivity(ctx, id * 10 + 2, snoozeIntent, piFlags)
 
+        val c = Lang.wrap(ctx)
         val hora = a.time.format(DateTimeFormatter.ofPattern("HH:mm"))
-        val text = if (a.description.isNotBlank()) a.description else "Horário: $hora"
-        val big = if (a.description.isNotBlank()) a.description + "\n\nHorário: " + hora else text
+        val timeLine = c.getString(R.string.notif_time, hora)
+        val text = if (a.description.isNotBlank()) a.description else timeLine
+        val big = if (a.description.isNotBlank()) a.description + "\n\n" + timeLine else text
 
         val b = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_notification)
@@ -101,9 +105,9 @@ object Notifications {
             .setShowWhen(true)
             .setOngoing(ringing)
             .setAutoCancel(!ringing)
-            .addAction(0, if (ringing) "Manter" else "Dispensar", action(AlarmActionReceiver.ACTION_STOP, 1))
-            .addAction(0, "Adiar…", snoozePi)
-            .addAction(0, "Concluir", action(AlarmActionReceiver.ACTION_DONE, 3))
+            .addAction(0, c.getString(if (ringing) R.string.notif_keep else R.string.notif_dismiss), action(AlarmActionReceiver.ACTION_STOP, 1))
+            .addAction(0, c.getString(R.string.notif_snooze_action), snoozePi)
+            .addAction(0, c.getString(R.string.action_done), action(AlarmActionReceiver.ACTION_DONE, 3))
 
         if (ringing) b.setDeleteIntent(action(AlarmActionReceiver.ACTION_STOP, 1))
 

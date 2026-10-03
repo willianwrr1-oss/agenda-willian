@@ -1,17 +1,19 @@
 package com.willian.agenda.data
 
+import androidx.annotation.StringRes
+import com.willian.agenda.R
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-enum class Repeat(val label: String) {
-    NONE("Não repetir"),
-    DAILY("Diariamente"),
-    WEEKDAYS("Dias úteis (seg–sex)"),
-    WEEKLY("Semanalmente"),
-    MONTHLY("Mensalmente"),
-    YEARLY("Anualmente");
+enum class Repeat(@StringRes val labelRes: Int) {
+    NONE(R.string.rep_none),
+    DAILY(R.string.rep_daily),
+    WEEKDAYS(R.string.rep_weekdays),
+    WEEKLY(R.string.rep_weekly),
+    MONTHLY(R.string.rep_monthly),
+    YEARLY(R.string.rep_yearly);
 
     companion object {
         fun fromName(name: String?): Repeat = values().firstOrNull { it.name == name } ?: NONE

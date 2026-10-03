@@ -39,6 +39,23 @@ class SettingsActivity : AppCompatActivity() {
 
         b.btnBack.setOnClickListener { finish() }
 
+        // Idioma (Português / English / Español)
+        b.rgLang.check(
+            when (Lang.current(this)) {
+                Lang.EN -> R.id.rbLangEn
+                Lang.ES -> R.id.rbLangEs
+                else -> R.id.rbLangPt
+            }
+        )
+        b.rgLang.setOnCheckedChangeListener { _, id ->
+            val code = when (id) {
+                R.id.rbLangEn -> Lang.EN
+                R.id.rbLangEs -> Lang.ES
+                else -> Lang.PT
+            }
+            if (code != Lang.current(this)) Lang.set(this, code) // recria a tela no novo idioma
+        }
+
         // Modo claro / escuro
         b.rgMode.check(
             when (AppTheme.mode(this)) {
@@ -62,7 +79,7 @@ class SettingsActivity : AppCompatActivity() {
             row.orientation = LinearLayout.HORIZONTAL
             for (preset in chunk) {
                 val btn = MaterialButton(this)
-                btn.text = preset.first
+                btn.text = getString(preset.first)
                 btn.isAllCaps = false
                 AppTheme.tintButton(btn, preset.second)
                 val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -77,9 +94,9 @@ class SettingsActivity : AppCompatActivity() {
             b.themeRows.addView(row)
         }
 
-        addColorRow("Cor principal (título, botão Adicionar, ícones)",
+        addColorRow(getString(R.string.set_color_primary),
             { AppTheme.primary(this) }, { AppTheme.setPrimary(this, it) })
-        addColorRow("Cor secundária (botões Data e Hora)",
+        addColorRow(getString(R.string.set_color_secondary),
             { AppTheme.secondary(this) }, { AppTheme.setSecondary(this, it) })
 
         b.btnResetColors.setOnClickListener {
@@ -89,7 +106,7 @@ class SettingsActivity : AppCompatActivity() {
 
         // Som padrão do alarme
         b.btnPickSound.setOnClickListener {
-            soundChooser.show("Voltar ao som padrão do Android") { uri, name ->
+            soundChooser.show(getString(R.string.sound_back_default)) { uri, name ->
                 Sounds.setDefault(this, uri, name)
                 updateSoundLabel()
             }
@@ -136,20 +153,16 @@ class SettingsActivity : AppCompatActivity() {
         b.btnTestSchedSilent.setOnClickListener { scheduleTest(false) }
         b.btnWidgetHelp.setOnClickListener {
             MaterialAlertDialogBuilder(this)
-                .setTitle("Widget de calendário")
-                .setMessage(
-                    "Na tela inicial, mantenha o dedo em uma área vazia, toque em Widgets, " +
-                        "procure \"Agenda Willian\" e arraste o calendário. " +
-                        "Toque em CFG no próprio widget para mudar cores, transparência e fonte."
-                )
-                .setPositiveButton("OK", null)
+                .setTitle(getString(R.string.dlg_widget_title))
+                .setMessage(getString(R.string.dlg_widget_msg, getString(R.string.app_name)))
+                .setPositiveButton(getString(R.string.action_ok), null)
                 .show()
         }
 
         // Informações do app
-        b.tvVersion.text = "Versão ${BuildConfig.VERSION_NAME}"
-        b.tvDev.text = "Desenvolvido por Willian R Rocha"
-        b.tvBuildDate.text = "Data última atualização: ${BuildConfig.BUILD_DATE}"
+        b.tvVersion.text = getString(R.string.about_version, BuildConfig.VERSION_NAME)
+        b.tvDev.text = getString(R.string.about_dev)
+        b.tvBuildDate.text = getString(R.string.about_date, BuildConfig.BUILD_DATE)
 
         refreshColors()
     }
@@ -184,7 +197,10 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun updateSoundLabel() {
-        b.tvSoundCurrent.text = "Som atual: " + (Sounds.defaultName(this) ?: "padrão do Android (alarme do sistema)")
+        b.tvSoundCurrent.text = getString(
+            R.string.sound_current,
+            Sounds.defaultName(this) ?: getString(R.string.sound_current_default)
+        )
     }
 
     override fun onPause() {
@@ -195,10 +211,10 @@ class SettingsActivity : AppCompatActivity() {
     private fun scheduleTest(sound: Boolean) {
         try {
             AlarmScheduler.scheduleTest(this, 10, sound)
-            Toast.makeText(this, "Teste em 10 segundos. Pode bloquear a tela para simular.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.toast_test_scheduled), Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
             CrashLog.record(this, e)
-            Toast.makeText(this, "Não foi possível agendar: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.toast_sched_fail, e.message ?: ""), Toast.LENGTH_LONG).show()
         }
     }
 

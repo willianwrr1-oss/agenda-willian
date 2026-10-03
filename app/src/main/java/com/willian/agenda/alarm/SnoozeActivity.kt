@@ -1,5 +1,6 @@
 package com.willian.agenda.alarm
 
+import com.willian.agenda.R
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -14,13 +15,13 @@ class SnoozeActivity : AppCompatActivity() {
         val minutes = intArrayOf(5, 10, 15, 20)
 
         MaterialAlertDialogBuilder(this)
-            .setTitle("Adiar aviso por…")
-            .setItems(arrayOf("5 minutos", "10 minutos", "15 minutos", "20 minutos")) { _, which ->
+            .setTitle(getString(R.string.snooze_title))
+            .setItems(minutes.map { getString(R.string.minutes_n, it) }.toTypedArray()) { _, which ->
                 val m = minutes[which]
                 AlarmControl.snooze(this, id, m)
-                Toast.makeText(this, "Novo aviso em $m minutos", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.toast_snoozed, m), Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.action_cancel), null)
             .setOnDismissListener { finish() }
             .show()
     }

@@ -6,9 +6,11 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import com.willian.agenda.MainActivity
+import com.willian.agenda.R
 import com.willian.agenda.data.ActivityDb
 import com.willian.agenda.data.Atividade
 import com.willian.agenda.data.Schedule
+import com.willian.agenda.ui.Lang
 import com.willian.agenda.data.Repeat
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -22,12 +24,15 @@ object AlarmScheduler {
     const val EXTRA_TEST_SOUND = "test_sound"
     const val TEST_ID = -1L
 
-    fun testActivity(sound: Boolean) = Atividade(
-        TEST_ID,
-        if (sound) "Teste de alarme" else "Teste de aviso",
-        "Se você viu este aviso, as notificações estão funcionando.",
-        LocalDate.now(), LocalTime.now(), Repeat.NONE, sound
-    )
+    fun testActivity(ctx: Context, sound: Boolean): Atividade {
+        val c = Lang.wrap(ctx)
+        return Atividade(
+            TEST_ID,
+            c.getString(if (sound) R.string.test_alarm_title else R.string.test_alert_title),
+            c.getString(R.string.test_body),
+            LocalDate.now(), LocalTime.now(), Repeat.NONE, sound
+        )
+    }
 
     private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
