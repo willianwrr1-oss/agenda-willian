@@ -41,6 +41,7 @@ import com.willian.agenda.ui.CompletedActivity
 import com.willian.agenda.ui.CrashLog
 import com.willian.agenda.ui.SoundChooser
 import com.willian.agenda.ui.SettingsActivity
+import com.willian.agenda.ui.WebPageActivity
 import com.willian.agenda.widget.CalendarWidgetProvider
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -112,6 +113,7 @@ class MainActivity : AppCompatActivity() {
         b.btnClearFilter.setOnClickListener { filterDate = null; refresh() }
         b.btnFinished.setOnClickListener { startActivity(Intent(this, CompletedActivity::class.java)) }
         b.btnMenu.setOnClickListener { showMenu() }
+        b.ivCalendar.setOnClickListener { openPage("calendar") }
         b.etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
             override fun onTextChanged(s: CharSequence?, st: Int, bf: Int, c: Int) {}
@@ -425,14 +427,22 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun openPage(page: String) {
+        startActivity(Intent(this, WebPageActivity::class.java).putExtra(WebPageActivity.EXTRA_PAGE, page))
+    }
+
     private fun showMenu() {
         val popup = PopupMenu(this, b.btnMenu)
-        popup.menu.add(0, 1, 0, getString(R.string.completed_title))
-        popup.menu.add(0, 2, 1, getString(R.string.set_title))
+        popup.menu.add(0, 3, 0, getString(R.string.menu_notes))
+        popup.menu.add(0, 4, 1, getString(R.string.menu_calendar))
+        popup.menu.add(0, 1, 2, getString(R.string.completed_title))
+        popup.menu.add(0, 2, 3, getString(R.string.set_title))
         popup.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> startActivity(Intent(this, CompletedActivity::class.java))
                 2 -> startActivity(Intent(this, SettingsActivity::class.java))
+                3 -> openPage("notes")
+                4 -> openPage("calendar")
             }
             true
         }

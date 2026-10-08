@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendário</title>
+<meta name="theme-color" content="#2563EB">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+<section class="screen" id="scr-main">
+    <header class="topbar">
+      <button class="icon-btn back" data-back data-i18n-title="cd_back" type="button"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+      <h1 class="title sm" data-i18n="cal_title">Calendário</h1>
+    </header>
+    <div class="scroll">
+      <div class="cal-stage"><div id="cal-widget"></div></div>
+      <p class="muted small center" data-i18n="cal_hint"></p>
+      <div class="card" id="cal-cfg" hidden></div>
+      <div class="foot-space"></div>
+    </div>
+  </section>
+</div>
+<div id="layer"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+window.DB = { all: function () { try { return JSON.parse(Native.activities()); } catch (e) { return []; } } };
+</script>
+<script src="js/i18n.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/calendar.js"></script>
+<script>
+var TH = {}; try { TH = JSON.parse(Native.theme()); } catch (e) {}
+(function () {
+  var r = document.documentElement;
+  r.style.setProperty('--pri', TH.pri || '#2563EB'); r.style.setProperty('--sec', TH.sec || '#6A50A3');
+  r.setAttribute('data-theme', TH.dark ? 'dark' : 'light');
+  I18N.set(TH.lang || 'pt');
+  Settings.get().pri = TH.pri || '#2563EB';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', TH.pri || '#2563EB');
+})();
+</script>
+<script>
+I18N.apply();
+Cal.init(function (ds) { Native.pickDay(ds); });
+Cal.open();
+Array.prototype.forEach.call(document.querySelectorAll('[data-back]'), function (b) { b.addEventListener('click', function () { Native.close(); }); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) Cal.render(); });
+</script>
+</body></html>

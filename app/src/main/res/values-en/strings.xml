@@ -183,4 +183,6 @@
     <string name="color_red">Red</string>
     <string name="color_green">Green</string>
     <string name="color_blue">Blue</string>
+    <string name="menu_notes">Notes</string>
+    <string name="menu_calendar">Calendar</string>
 </resources>
