@@ -10,7 +10,7 @@
   };
   var CAL_PRESETS = {
     light: { bg: '#FFFFFF', text: '#1F2937', header: '#1F2937', weekend: '#B91C1C', weeknum: '#6B7280', todayBg: '#2563EB', todayText: '#FFFFFF', dot: '#E53935', transparency: 0 },
-    dark: { bg: '#1F2937', text: '#F3F4F6', header: '#F9FAFB', weekend: '#FCA5A5', weeknum: '#9CA3AF', todayBg: '#60A5FA', todayText: '#111827', dot: '#FBBF24', transparency: 0 },
+    dark: { bg: '#1F2937', text: '#F3F4F6', header: '#F9FAFB', weekend: '#FCA5A5', weeknum: '#9CA3AF', todayBg: '#FFFFFF', todayText: '#111827', dot: '#FBBF24', transparency: 0 },
     glass: { bg: '#FFFFFF', text: '#FFFFFF', header: '#FFFFFF', weekend: '#FECACA', weeknum: '#E5E7EB', todayBg: '#FFFFFF', todayText: '#1F2937', dot: '#EF4444', transparency: 65 }
   };
   var APP_PRESETS = {

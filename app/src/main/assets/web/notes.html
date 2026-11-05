@@ -76,6 +76,8 @@ var TH = {}; try { TH = JSON.parse(Native.theme()); } catch (e) {}
 (function () {
   var r = document.documentElement;
   r.style.setProperty('--pri', TH.pri || '#2563EB'); r.style.setProperty('--sec', TH.sec || '#6A50A3');
+  var _c = (TH.pri || '#2563EB').replace('#',''), _l = (0.299*parseInt(_c.substr(0,2),16)+0.587*parseInt(_c.substr(2,2),16)+0.114*parseInt(_c.substr(4,2),16))/255;
+  r.style.setProperty('--onpri', _l > 0.6 ? '#111827' : '#FFFFFF');
   r.setAttribute('data-theme', TH.dark ? 'dark' : 'light');
   I18N.set(TH.lang || 'pt');
   Settings.get().pri = TH.pri || '#2563EB';

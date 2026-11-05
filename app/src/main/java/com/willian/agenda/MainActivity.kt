@@ -753,7 +753,7 @@ class MainActivity : AppCompatActivity() {
         val ink = ContextCompat.getColor(this, R.color.text_primary)
         val muted = ContextCompat.getColor(this, R.color.text_secondary)
         val line = ContextCompat.getColor(this, R.color.input_stroke)
-        val dotColor = 0xFFE5484D.toInt()
+        val dotColor = AppTheme.dot(this)
         b.weekStrip.removeAllViews()
         for (i in 0 until 7) {
             val day = today.plusDays(i.toLong())
@@ -827,7 +827,7 @@ class MainActivity : AppCompatActivity() {
             addChip(2, getString(R.string.stat_today), todayN)
         } else {
             val ink = ContextCompat.getColor(this, R.color.text_primary)
-            addStat(1, late, getString(R.string.stat_late), 0xFFC2410C.toInt())
+            addStat(1, late, getString(R.string.stat_late), AppTheme.late(this))
             addStat(2, todayN, getString(R.string.stat_today), ink)
             addStat(0, all, getString(R.string.stat_pending), ink)
         }

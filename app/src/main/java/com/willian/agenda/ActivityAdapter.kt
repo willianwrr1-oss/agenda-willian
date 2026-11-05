@@ -101,7 +101,7 @@ class ActivityAdapter(
         val ctx = h.root.context
         val d = ctx.resources.displayMetrics.density
         val muted = ContextCompat.getColor(ctx, R.color.text_secondary)
-        val color = if (r.kind == 0) 0xFFC2410C.toInt() else muted
+        val color = if (r.kind == 0) AppTheme.late(ctx) else muted
         h.label.text = r.label.uppercase(Lang.locale(ctx))
         h.label.setTextColor(color)
         h.count.text = r.count.toString()
@@ -131,7 +131,7 @@ class ActivityAdapter(
         val line = ContextCompat.getColor(ctx, R.color.input_stroke)
         val surface = ContextCompat.getColor(ctx, R.color.surface_card)
         val bgApp = ContextCompat.getColor(ctx, R.color.bg_app)
-        val lateColor = 0xFFC2410C.toInt()
+        val lateColor = AppTheme.late(ctx)
 
         val now = LocalDateTime.now()
         val today = LocalDate.now()
