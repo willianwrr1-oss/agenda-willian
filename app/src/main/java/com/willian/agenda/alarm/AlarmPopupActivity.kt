@@ -1,7 +1,13 @@
 package com.willian.agenda.alarm
 
 import com.willian.agenda.R
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
+import androidx.core.graphics.ColorUtils
+import com.willian.agenda.ui.Lang
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Build
@@ -22,6 +28,7 @@ class AlarmPopupActivity : AppCompatActivity() {
 
     private lateinit var b: ActivityAlarmPopupBinding
     private var activityId = AlarmScheduler.TEST_ID
+    private var pulse: ObjectAnimator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +40,22 @@ class AlarmPopupActivity : AppCompatActivity() {
         val p = AppTheme.primary(this)
         val s = AppTheme.secondary(this)
         b.tvPopupLabel.setTextColor(p)
+        b.tvPopupClock.setTextColor(p)
+        val badge = GradientDrawable()
+        badge.shape = GradientDrawable.OVAL
+        badge.setColor(ColorUtils.setAlphaComponent(p, 40))
+        b.ivPopupIcon.background = badge
+        b.ivPopupIcon.imageTintList = ColorStateList.valueOf(p)
+        pulse = ObjectAnimator.ofPropertyValuesHolder(
+            b.ivPopupIcon,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.12f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.12f)
+        ).apply {
+            duration = 700
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            start()
+        }
         AppTheme.tintButton(b.btnPopupSnooze, s)
         AppTheme.tintButton(b.btnPopupDone, p)
         b.btnPopupKeep.setTextColor(p)
@@ -88,9 +111,10 @@ class AlarmPopupActivity : AppCompatActivity() {
             return
         }
         b.tvPopupTitle.text = a.title
-        b.tvPopupTime.text = getString(R.string.popup_scheduled_for, a.time.format(DateTimeFormatter.ofPattern("HH:mm")))
+        b.tvPopupClock.text = a.time.format(DateTimeFormatter.ofPattern("HH:mm"))
+        b.tvPopupTime.text = a.date.format(DateTimeFormatter.ofPattern(getString(R.string.fmt_clock_date), Lang.locale(this)))
         b.tvPopupDesc.text = a.description
-        b.tvPopupDesc.visibility = if (a.description.isBlank()) View.GONE else View.VISIBLE
+        b.cardPopupDesc.visibility = if (a.description.isBlank()) View.GONE else View.VISIBLE
     }
 
     @Suppress("DEPRECATION")
@@ -107,6 +131,8 @@ class AlarmPopupActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        pulse?.cancel()
+        pulse = null
         if (ref?.get() === this) ref = null
         super.onDestroy()
     }

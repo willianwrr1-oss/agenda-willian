@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.willian.agenda.MainActivity
 import com.willian.agenda.R
 import com.willian.agenda.data.Atividade
+import com.willian.agenda.ui.AppTheme
 import com.willian.agenda.ui.Lang
 import java.time.format.DateTimeFormatter
 
@@ -21,6 +22,7 @@ object Notifications {
     const val CH_ALERT = "atividades_v2"        // aviso comum (som padrão de notificação)
     const val CH_ALARM = "alarme_v2"            // alarme tocado pelo serviço (canal silencioso)
     const val CH_RING = "alarme_sistema_v2"     // reserva: som de alarme tocado pelo próprio canal
+    const val CH_QUIET = "aviso_discreto_v1"    // notificação silenciosa (quando o aviso na barra está desligado)
 
     private const val BASE = 10000
 
@@ -44,6 +46,14 @@ object Notifications {
                 description = c.getString(R.string.notif_ch_alarm_desc)
                 setSound(null, null)
                 enableVibration(false)
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_QUIET, c.getString(R.string.notif_ch_quiet_name), NotificationManager.IMPORTANCE_LOW).apply {
+                description = c.getString(R.string.notif_ch_quiet_desc)
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
             }
         )
         val audio = AudioAttributes.Builder()
@@ -86,6 +96,23 @@ object Notifications {
         val snoozePi = PendingIntent.getActivity(ctx, id * 10 + 2, snoozeIntent, piFlags)
 
         val c = Lang.wrap(ctx)
+
+        // Aviso na barra desligado nas Configurações: só uma notificação discreta (o Android exige
+        // uma enquanto o serviço do alarme está ativo), sem janela no topo e sem botões.
+        if (!AppTheme.showNotification(ctx)) {
+            return NotificationCompat.Builder(ctx, CH_QUIET)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(a.title)
+                .setContentText(c.getString(R.string.notif_quiet_text))
+                .setContentIntent(open)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setCategory(NotificationCompat.CATEGORY_SERVICE)
+                .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+                .setOngoing(ringing)
+                .setAutoCancel(!ringing)
+                .setOnlyAlertOnce(true)
+                .build()
+        }
         val hora = a.time.format(DateTimeFormatter.ofPattern("HH:mm"))
         val timeLine = c.getString(R.string.notif_time, hora)
         val text = if (a.description.isNotBlank()) a.description else timeLine
@@ -126,6 +153,7 @@ object Notifications {
     fun show(ctx: Context, a: Atividade, ringing: Boolean, channel: String) {
         val nm = NotificationManagerCompat.from(ctx)
         if (!nm.areNotificationsEnabled()) return
+        if (!AppTheme.showNotification(ctx)) return
         try {
             nm.notify(notifId(a.id), build(ctx, a, ringing, channel))
         } catch (_: SecurityException) {

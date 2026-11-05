@@ -25,6 +25,11 @@ object AppTheme {
 
     fun setLayout(ctx: Context, value: Int) = sp(ctx).edit().putInt("home_layout", value).apply()
 
+    /** Mostrar a notificação (janela no topo) quando um aviso dispara. */
+    fun showNotification(ctx: Context): Boolean = sp(ctx).getBoolean("show_notif", true)
+
+    fun setShowNotification(ctx: Context, value: Boolean) = sp(ctx).edit().putBoolean("show_notif", value).apply()
+
     fun applySavedMode(ctx: Context) = AppCompatDelegate.setDefaultNightMode(mode(ctx))
 
     /** Use sempre um contexto de Activity (assim a cor padrão acompanha claro/escuro). */

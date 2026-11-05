@@ -205,4 +205,9 @@
     <string name="layout_3">Lista limpia: saludo, próxima actividad y filtros</string>
     <string name="completed_count">Completadas: %1$d</string>
     <string name="cd_settings">Configuración</string>
+    <string name="set_notif_show">Mostrar notificación del aviso</string>
+    <string name="set_notif_show_desc">Desactivada, el aviso aparece solo en pantalla, sin la ventana de notificación arriba. Solo queda una notificación discreta mientras el aviso está activo.</string>
+    <string name="notif_ch_quiet_name">Aviso discreto</string>
+    <string name="notif_ch_quiet_desc">Notificación silenciosa mostrada mientras el aviso está activo</string>
+    <string name="notif_quiet_text">Aviso activo. Toca para abrir.</string>
 </resources>

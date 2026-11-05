@@ -205,4 +205,9 @@
     <string name="layout_3">Clean list: greeting, next activity and filters</string>
     <string name="completed_count">Completed: %1$d</string>
     <string name="cd_settings">Settings</string>
+    <string name="set_notif_show">Show alert notification</string>
+    <string name="set_notif_show_desc">When off, the alert appears only on screen, without the notification pop-up at the top. Only a discreet notification stays while the alert is active.</string>
+    <string name="notif_ch_quiet_name">Discreet alert</string>
+    <string name="notif_ch_quiet_desc">Silent notification shown while the alert is active</string>
+    <string name="notif_quiet_text">Alert active. Tap to open.</string>
 </resources>

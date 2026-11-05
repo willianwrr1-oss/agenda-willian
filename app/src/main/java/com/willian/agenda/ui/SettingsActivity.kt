@@ -134,6 +134,8 @@ class SettingsActivity : AppCompatActivity() {
         updateSoundLabel()
 
         // Alarmes e notificações
+        b.swNotif.isChecked = AppTheme.showNotification(this)
+        b.swNotif.setOnCheckedChangeListener { _, on -> AppTheme.setShowNotification(this, on) }
         b.btnNotif.setOnClickListener {
             startActivity(
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
