@@ -10,7 +10,15 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.ImageView
+import androidx.core.graphics.ColorUtils
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.time.format.TextStyle
@@ -214,6 +222,20 @@ class MainActivity : AppCompatActivity() {
         adapter.notifyDataSetChanged()
     }
 
+    private fun alpha(c: Int, a: Int): Int = ColorUtils.setAlphaComponent(c, a)
+
+    private fun roundBg(fill: Int, radius: Float, strokeW: Int = 0, strokeC: Int = 0): GradientDrawable {
+        val g = GradientDrawable()
+        g.cornerRadius = radius
+        g.setColor(fill)
+        if (strokeW > 0) g.setStroke(strokeW, strokeC)
+        return g
+    }
+
+    private fun detach(v: View) {
+        (v.parent as? ViewGroup)?.removeView(v)
+    }
+
     private fun greeting(): String {
         val h = LocalTime.now().hour
         return getString(
@@ -234,89 +256,198 @@ class MainActivity : AppCompatActivity() {
         val ink = ContextCompat.getColor(this, R.color.text_primary)
         val muted = ContextCompat.getColor(this, R.color.text_secondary)
         val line = ContextCompat.getColor(this, R.color.input_stroke)
+        val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
+        val match = LinearLayout.LayoutParams.MATCH_PARENT
 
-        // Cabeçalho
-        if (style == 2) {
-            b.tvAppTitle.text = greeting()
-            b.tvAppTitle.gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            b.tvAppTitle.textSize = 24f
-            b.ivCalendar.visibility = View.GONE
-        } else {
-            b.tvAppTitle.text = getString(R.string.title_header)
-            b.tvAppTitle.gravity = Gravity.CENTER
-            b.tvAppTitle.textSize = 19f
-            b.ivCalendar.visibility = if (style == 0) View.VISIBLE else View.INVISIBLE
+        // ---------- Cabeçalho ----------
+        for (v in listOf<ImageView>(b.ivCalendar, b.ivCalendarR, b.btnMenu)) {
+            v.background = roundBg(surface, dpf(14), dp(1), line)
+            v.setPadding(dp(10), dp(10), dp(10), dp(10))
+            v.imageTintList = ColorStateList.valueOf(p)
         }
+        val title = SpannableStringBuilder()
+        when (style) {
+            0 -> {
+                val parts = getString(R.string.title_header).split("\n")
+                title.append(parts[0])
+                title.setSpan(AbsoluteSizeSpan(21, true), 0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                title.setSpan(StyleSpan(Typeface.BOLD), 0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                title.setSpan(ForegroundColorSpan(ink), 0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                if (parts.size > 1) {
+                    val s = title.length
+                    title.append("\n").append(parts[1])
+                    title.setSpan(AbsoluteSizeSpan(13, true), s, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    title.setSpan(ForegroundColorSpan(muted), s, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                b.tvAppTitle.gravity = Gravity.CENTER
+                b.ivCalendar.visibility = View.VISIBLE
+                b.ivCalendarR.visibility = View.GONE
+                b.tvAppTitle.letterSpacing = 0f
+            }
+            1 -> {
+                title.append(getString(R.string.nav_agenda).uppercase(loc))
+                title.setSpan(AbsoluteSizeSpan(14, true), 0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                title.setSpan(StyleSpan(Typeface.BOLD), 0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                title.setSpan(ForegroundColorSpan(muted), 0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                b.tvAppTitle.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                b.ivCalendar.visibility = View.VISIBLE
+                b.ivCalendarR.visibility = View.GONE
+                b.tvAppTitle.letterSpacing = 0.2f
+            }
+            else -> {
+                val dateTxt = LocalDate.now().format(DateTimeFormatter.ofPattern(getString(R.string.fmt_clock_date), loc))
+                title.append(dateTxt)
+                title.setSpan(AbsoluteSizeSpan(13, true), 0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                title.setSpan(ForegroundColorSpan(muted), 0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                val s = title.length
+                title.append("\n").append(greeting()).append(getString(R.string.greet_suffix))
+                title.setSpan(AbsoluteSizeSpan(24, true), s, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                title.setSpan(StyleSpan(Typeface.BOLD), s, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                title.setSpan(ForegroundColorSpan(ink), s, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                b.tvAppTitle.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                b.ivCalendar.visibility = View.GONE
+                b.ivCalendarR.visibility = View.VISIBLE
+                b.tvAppTitle.letterSpacing = 0f
+            }
+        }
+        b.tvAppTitle.text = title
+        b.tvAppTitle.setPadding(if (style == 0) 0 else dp(if (style == 1) 14 else 0), 0, 0, 0)
 
-        // Relógio + próxima atividade
+        // ---------- Relógio + próxima atividade ----------
         val hero = b.heroCard
         val box = b.heroBox
-        val nextLine = b.tvNextLine
-        nextLine.background = null
-        nextLine.setPadding(0, 0, 0, 0)
+        box.removeAllViews()
+        val views = listOf<View>(b.tvHeroLabel, b.clock, b.dateClock, b.heroDivider, b.ivBell, b.tvNextLine)
+        for (v in views) detach(v)
+        b.clock.format24Hour = if (style == 2) "HH:mm" else "HH:mm:ss"
+        b.clock.format12Hour = if (style == 2) "HH:mm" else "HH:mm:ss"
+        b.tvHeroLabel.visibility = View.GONE
+        b.heroDivider.visibility = View.GONE
+        b.ivBell.imageTintList = ColorStateList.valueOf(if (style == 0) onP else p)
+        b.tvNextLine.background = null
+        b.tvNextLine.setPadding(0, 0, 0, 0)
+        box.orientation = LinearLayout.VERTICAL
+        box.gravity = Gravity.START
+        hero.strokeWidth = 0
+
         when (style) {
             0 -> {
                 hero.setCardBackgroundColor(p)
-                hero.radius = dpf(24)
-                hero.cardElevation = dpf(4)
-                hero.strokeWidth = 0
-                box.gravity = Gravity.CENTER_HORIZONTAL
-                box.setPadding(dp(14), dp(14), dp(14), dp(14))
-                b.clock.textSize = 34f
+                hero.radius = dpf(20)
+                hero.cardElevation = dpf(3)
+                box.setPadding(dp(18), dp(16), dp(18), dp(16))
+                b.clock.textSize = 32f
                 b.clock.typeface = Typeface.create("sans-serif", Typeface.BOLD)
                 b.clock.setTextColor(onP)
-                b.dateClock.setTextColor(onP)
-                nextLine.setTextColor(onP)
+                b.dateClock.textSize = 13f
+                b.dateClock.gravity = Gravity.END
+                b.dateClock.setTextColor(alpha(onP, 225))
+                b.dateClock.visibility = View.VISIBLE
+                val top = LinearLayout(this)
+                top.orientation = LinearLayout.HORIZONTAL
+                top.gravity = Gravity.CENTER_VERTICAL
+                top.addView(b.clock, LinearLayout.LayoutParams(wrap, wrap))
+                top.addView(b.dateClock, LinearLayout.LayoutParams(0, wrap, 1f).apply { marginStart = dp(12) })
+                box.addView(top, LinearLayout.LayoutParams(match, wrap))
+                b.heroDivider.setBackgroundColor(alpha(onP, 70))
+                b.heroDivider.visibility = View.VISIBLE
+                box.addView(b.heroDivider, LinearLayout.LayoutParams(match, dp(1)).apply {
+                    topMargin = dp(12); bottomMargin = dp(12)
+                })
+                val row = LinearLayout(this)
+                row.orientation = LinearLayout.HORIZONTAL
+                row.gravity = Gravity.CENTER_VERTICAL
+                b.ivBell.visibility = View.VISIBLE
+                row.addView(b.ivBell, LinearLayout.LayoutParams(dp(18), dp(18)))
+                b.tvNextLine.setTextColor(onP)
+                row.addView(b.tvNextLine, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(8) })
+                box.addView(row, LinearLayout.LayoutParams(match, wrap))
             }
             1 -> {
                 hero.setCardBackgroundColor(Color.TRANSPARENT)
                 hero.radius = 0f
                 hero.cardElevation = 0f
-                hero.strokeWidth = 0
-                box.gravity = Gravity.START
-                box.setPadding(0, dp(4), 0, 0)
-                b.clock.textSize = 56f
+                box.setPadding(0, dp(8), 0, 0)
+                b.clock.textSize = 60f
                 b.clock.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
                 b.clock.setTextColor(ink)
+                b.dateClock.textSize = 15f
+                b.dateClock.gravity = Gravity.START
                 b.dateClock.setTextColor(muted)
-                nextLine.setTextColor(ink)
-                val pill = GradientDrawable()
-                pill.cornerRadius = dpf(14)
-                pill.setColor(surface)
-                pill.setStroke(dp(1), line)
-                nextLine.background = pill
-                nextLine.setPadding(dp(14), dp(10), dp(14), dp(10))
+                b.dateClock.visibility = View.VISIBLE
+                box.addView(b.clock, LinearLayout.LayoutParams(wrap, wrap))
+                box.addView(b.dateClock, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(4) })
+                val pill = LinearLayout(this)
+                pill.orientation = LinearLayout.HORIZONTAL
+                pill.gravity = Gravity.CENTER_VERTICAL
+                pill.background = roundBg(surface, dpf(14), dp(1), line)
+                pill.setPadding(dp(14), dp(11), dp(14), dp(11))
+                b.ivBell.visibility = View.VISIBLE
+                pill.addView(b.ivBell, LinearLayout.LayoutParams(dp(18), dp(18)))
+                b.tvNextLine.setTextColor(ink)
+                pill.addView(b.tvNextLine, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(10) })
+                box.addView(pill, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(16) })
             }
             else -> {
                 hero.setCardBackgroundColor(surface)
-                hero.radius = dpf(20)
-                hero.cardElevation = 0f
-                hero.strokeWidth = dp(1)
-                hero.strokeColor = line
-                box.gravity = Gravity.START
-                box.setPadding(dp(16), dp(14), dp(16), dp(14))
-                b.clock.textSize = 40f
+                hero.radius = dpf(18)
+                hero.cardElevation = dpf(1)
+                box.setPadding(dp(18), dp(16), dp(18), dp(16))
+                b.tvHeroLabel.text = getString(R.string.hero_label).uppercase(loc)
+                b.tvHeroLabel.letterSpacing = 0.08f
+                b.tvHeroLabel.setTextColor(p)
+                b.tvHeroLabel.visibility = View.VISIBLE
+                box.addView(b.tvHeroLabel, LinearLayout.LayoutParams(wrap, wrap))
+                b.clock.textSize = 28f
                 b.clock.typeface = Typeface.create("sans-serif", Typeface.BOLD)
-                b.clock.setTextColor(ink)
-                b.dateClock.setTextColor(muted)
-                nextLine.setTextColor(p)
+                b.clock.setTextColor(p)
+                b.dateClock.visibility = View.GONE
+                b.ivBell.visibility = View.GONE
+                b.tvNextLine.setTextColor(ink)
+                b.tvNextLine.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
+                b.tvNextLine.textSize = 18f
+                val row = LinearLayout(this)
+                row.orientation = LinearLayout.HORIZONTAL
+                row.gravity = Gravity.CENTER_VERTICAL
+                row.addView(b.tvNextLine, LinearLayout.LayoutParams(0, wrap, 1f))
+                row.addView(b.clock, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
+                box.addView(row, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
             }
         }
-        b.tvListTitle.visibility = if (style == 2) View.GONE else View.VISIBLE
+        if (style != 2) b.tvNextLine.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL))
+        if (style != 2) b.tvNextLine.textSize = 14f
 
-        // Botão Nova atividade
+        // ---------- Botão Nova atividade ----------
         b.fab.backgroundTintList = ColorStateList.valueOf(p)
         b.fab.setTextColor(onP)
         b.fab.setIconTint(ColorStateList.valueOf(onP))
         if (style == 1) b.fab.shrink() else b.fab.extend()
 
-        // Barra inferior
-        b.navBar.setBackgroundColor(surface)
-        val tabs = listOf(b.navAgenda to true, b.navCalendar to false, b.navNotes to false, b.navDone to false)
-        for ((v, selected) in tabs) {
+        // ---------- Barra inferior ----------
+        val nav = b.navBar
+        val navLp = nav.layoutParams as LinearLayout.LayoutParams
+        if (style == 2) {
+            nav.background = roundBg(surface, dpf(24), dp(1), line)
+            nav.elevation = dpf(6)
+            navLp.setMargins(dp(14), 0, dp(14), dp(10))
+        } else {
+            nav.setBackgroundColor(surface)
+            nav.elevation = dpf(8)
+            navLp.setMargins(0, 0, 0, 0)
+        }
+        nav.layoutParams = navLp
+        val tabs = listOf(
+            Triple(b.navAgendaIcon, b.navAgendaLabel, true),
+            Triple(b.navCalendarIcon, b.navCalendarLabel, false),
+            Triple(b.navNotesIcon, b.navNotesLabel, false),
+            Triple(b.navDoneIcon, b.navDoneLabel, false)
+        )
+        for ((icon, label, selected) in tabs) {
             val c = if (selected) p else muted
-            v.setTextColor(c)
-            v.compoundDrawableTintList = ColorStateList.valueOf(c)
+            icon.imageTintList = ColorStateList.valueOf(c)
+            icon.background = if (selected) roundBg(alpha(p, 45), dpf(16)) else null
+            label.setTextColor(c)
+            label.setTypeface(Typeface.create("sans-serif", if (selected) Typeface.BOLD else Typeface.NORMAL))
         }
     }
 
@@ -508,12 +639,12 @@ class MainActivity : AppCompatActivity() {
         if (f != null) list = list.filter { Schedule.occursOn(it, f) }
         when (statusFilter) {
             1 -> list = list.filter { Schedule.next(it, now) == null }
-            2 -> list = list.filter { Schedule.occursOn(it, today) }
+            2 -> list = list.filter { Schedule.next(it, now)?.toLocalDate() == today }
         }
         if (query.isNotBlank()) list = list.filter { Search.matches(it, query) }
 
         val sorted = list.sortedBy { Schedule.next(it, now) ?: LocalDateTime.of(it.date, it.time) }
-        adapter.submitList(sorted)
+        adapter.submitRows(groupRows(sorted, now))
 
         b.filterBar.visibility = if (f != null) View.VISIBLE else View.GONE
         if (f != null) b.tvFilter.text = getString(R.string.filter_showing_day, f.format(fDate))
@@ -530,6 +661,32 @@ class MainActivity : AppCompatActivity() {
         renderHeroNext(now)
         renderWeek(today)
         renderSummary(now, today)
+    }
+
+    /** Agrupa em Atrasadas / Hoje / Próximos, como nos modelos de layout. */
+    private fun groupRows(sorted: List<Atividade>, now: LocalDateTime): List<ActivityAdapter.Row> {
+        val today = now.toLocalDate()
+        val late = ArrayList<Atividade>()
+        val todayList = ArrayList<Atividade>()
+        val upcoming = ArrayList<Atividade>()
+        for (a in sorted) {
+            val n = Schedule.next(a, now)
+            when {
+                n == null -> late.add(a)
+                n.toLocalDate() == today -> todayList.add(a)
+                else -> upcoming.add(a)
+            }
+        }
+        val rows = ArrayList<ActivityAdapter.Row>()
+        fun add(kind: Int, label: String, l: List<Atividade>) {
+            if (l.isEmpty()) return
+            rows.add(ActivityAdapter.Row.Header(label, l.size, kind))
+            for ((i, a) in l.withIndex()) rows.add(ActivityAdapter.Row.Item(a, i == 0, i == l.size - 1))
+        }
+        add(0, getString(R.string.stat_late), late)
+        add(1, getString(R.string.stat_today), todayList)
+        add(2, getString(R.string.group_next), upcoming)
+        return rows
     }
 
     private fun relativeTime(now: LocalDateTime, dt: LocalDateTime): String {
@@ -554,9 +711,20 @@ class MainActivity : AppCompatActivity() {
         }
         val a = best
         val dt = bestDt
-        b.tvNextLine.text =
-            if (a == null || dt == null) getString(R.string.home_next_none)
-            else getString(R.string.home_next, a.title, relativeTime(now, dt))
+        if (a == null || dt == null) {
+            b.tvNextLine.text = getString(R.string.home_next_none)
+            return
+        }
+        val rel = relativeTime(now, dt)
+        if (AppTheme.layout(this) == 2) {
+            b.tvNextLine.text = a.title + " · " + rel
+            return
+        }
+        val full = getString(R.string.home_next, a.title, rel)
+        val sb = SpannableStringBuilder(full)
+        val i = full.indexOf(a.title)
+        if (i >= 0) sb.setSpan(StyleSpan(Typeface.BOLD), i, i + a.title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        b.tvNextLine.text = sb
     }
 
     /** Faixa com os próximos 7 dias; tocar num dia filtra a lista. */
@@ -568,6 +736,7 @@ class MainActivity : AppCompatActivity() {
         val ink = ContextCompat.getColor(this, R.color.text_primary)
         val muted = ContextCompat.getColor(this, R.color.text_secondary)
         val line = ContextCompat.getColor(this, R.color.input_stroke)
+        val dotColor = 0xFFE5484D.toInt()
         b.weekStrip.removeAllViews()
         for (i in 0 until 7) {
             val day = today.plusDays(i.toLong())
@@ -577,38 +746,44 @@ class MainActivity : AppCompatActivity() {
             val col = LinearLayout(this)
             col.orientation = LinearLayout.VERTICAL
             col.gravity = Gravity.CENTER_HORIZONTAL
-            col.setPadding(0, dp(8), 0, dp(6))
+            col.setPadding(0, dp(9), 0, dp(7))
             val bg = GradientDrawable()
-            bg.cornerRadius = if (style == 1) dpf(40) else dpf(12)
+            bg.cornerRadius = if (style == 1) dpf(40) else dpf(14)
             if (sel) {
                 bg.setColor(p)
-            } else {
-                bg.setColor(if (style == 1) Color.TRANSPARENT else surface)
+            } else if (style == 1) {
+                bg.setColor(Color.TRANSPARENT)
                 bg.setStroke(dp(1), line)
+            } else {
+                bg.setColor(surface)
+                bg.setStroke(dp(1), alpha(line, 150))
             }
             col.background = bg
 
             val dow = TextView(this)
             dow.text = day.dayOfWeek.getDisplayName(TextStyle.SHORT, loc).replace(".", "").take(3).uppercase(loc)
             dow.textSize = 11f
+            dow.gravity = Gravity.CENTER
+            dow.letterSpacing = 0.05f
             dow.setTextColor(if (sel) onP else muted)
 
             val num = TextView(this)
             num.text = day.dayOfMonth.toString()
-            num.textSize = 17f
-            num.setTypeface(num.typeface, Typeface.BOLD)
+            num.textSize = 18f
+            num.gravity = Gravity.CENTER
+            num.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
             num.setTextColor(if (sel) onP else if (i == 0) p else ink)
 
             val dot = View(this)
             val dd = GradientDrawable()
             dd.shape = GradientDrawable.OVAL
-            dd.setColor(if (sel) onP else p)
+            dd.setColor(if (sel) onP else dotColor)
             dot.background = dd
             dot.visibility = if (has) View.VISIBLE else View.INVISIBLE
 
-            col.addView(dow)
-            col.addView(num)
-            col.addView(dot, LinearLayout.LayoutParams(dp(6), dp(6)).apply { topMargin = dp(2) })
+            col.addView(dow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            col.addView(num, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            col.addView(dot, LinearLayout.LayoutParams(dp(6), dp(6)).apply { topMargin = dp(3) })
             col.setOnClickListener {
                 filterDate = if (filterDate == day) null else day
                 refresh()
@@ -619,11 +794,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Resumo (layouts Painel e Linha do tempo) ou filtros em chips (Lista limpa). */
+    /** Resumo (Painel e Linha do tempo) ou filtros em chips (Lista limpa). */
     private fun renderSummary(now: LocalDateTime, today: LocalDate) {
         val style = AppTheme.layout(this)
         val late = allPending.count { Schedule.next(it, now) == null }
-        val todayN = allPending.count { Schedule.occursOn(it, today) }
+        val todayN = allPending.count { Schedule.next(it, now)?.toLocalDate() == today }
         val all = allPending.size
         b.statsRow.removeAllViews()
         b.chipRow.removeAllViews()
@@ -634,9 +809,10 @@ class MainActivity : AppCompatActivity() {
             addChip(1, getString(R.string.stat_late), late)
             addChip(2, getString(R.string.stat_today), todayN)
         } else {
-            addStat(1, late, getString(R.string.stat_late), 0xFFDC2626.toInt())
-            addStat(2, todayN, getString(R.string.stat_today), AppTheme.primary(this))
-            addStat(0, all, getString(R.string.stat_pending), ContextCompat.getColor(this, R.color.text_primary))
+            val ink = ContextCompat.getColor(this, R.color.text_primary)
+            addStat(1, late, getString(R.string.stat_late), 0xFFC2410C.toInt())
+            addStat(2, todayN, getString(R.string.stat_today), ink)
+            addStat(0, all, getString(R.string.stat_pending), ink)
         }
     }
 
@@ -651,23 +827,24 @@ class MainActivity : AppCompatActivity() {
         val box = LinearLayout(this)
         box.orientation = if (horizontal) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         box.gravity = if (horizontal) Gravity.CENTER_VERTICAL else Gravity.START
-        box.setPadding(dp(14), dp(if (horizontal) 7 else 10), dp(14), dp(if (horizontal) 7 else 10))
+        box.setPadding(dp(14), dp(if (horizontal) 8 else 11), dp(14), dp(if (horizontal) 8 else 11))
         val bg = GradientDrawable()
-        bg.cornerRadius = if (horizontal) dpf(40) else dpf(14)
+        bg.cornerRadius = if (horizontal) dpf(40) else dpf(16)
         bg.setColor(if (horizontal) Color.TRANSPARENT else surface)
-        bg.setStroke(if (sel) dp(2) else dp(1), if (sel) p else line)
+        if (horizontal || sel) bg.setStroke(if (sel) dp(2) else dp(1), if (sel) p else line)
         box.background = bg
+        if (!horizontal) box.elevation = dpf(2)
 
         val tn = TextView(this)
         tn.text = n.toString()
-        tn.textSize = if (horizontal) 15f else 22f
-        tn.setTypeface(tn.typeface, Typeface.BOLD)
+        tn.textSize = if (horizontal) 16f else 24f
+        tn.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
         tn.setTextColor(numColor)
         val tl = TextView(this)
         tl.text = label
         tl.textSize = 12f
         tl.setTextColor(muted)
-        box.addView(tn)
+        box.addView(tn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         box.addView(tl, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { if (horizontal) marginStart = dp(8) })
@@ -680,7 +857,8 @@ class MainActivity : AppCompatActivity() {
         } else {
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        lp.marginEnd = dp(8)
+        lp.marginEnd = dp(10)
+        if (!horizontal && code == 0) lp.marginEnd = 0
         b.statsRow.addView(box, lp)
     }
 
@@ -693,9 +871,9 @@ class MainActivity : AppCompatActivity() {
         val chip = TextView(this)
         chip.text = "$label  $n"
         chip.textSize = 14f
-        chip.setTypeface(chip.typeface, Typeface.BOLD)
+        chip.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
         chip.setTextColor(if (sel) AppTheme.onColor(p) else ink)
-        chip.setPadding(dp(16), dp(9), dp(16), dp(9))
+        chip.setPadding(dp(16), dp(10), dp(16), dp(10))
         val bg = GradientDrawable()
         bg.cornerRadius = dpf(40)
         bg.setColor(if (sel) p else surface)

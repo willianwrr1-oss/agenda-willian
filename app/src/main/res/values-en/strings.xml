@@ -210,4 +210,10 @@
     <string name="notif_ch_quiet_name">Discreet alert</string>
     <string name="notif_ch_quiet_desc">Silent notification shown while the alert is active</string>
     <string name="notif_quiet_text">Alert active. Tap to open.</string>
+    <string name="chip_overdue">Overdue</string>
+    <string name="group_next">Upcoming</string>
+    <string name="hero_label">Next activity</string>
+    <string name="greet_suffix">, Willian</string>
+    <string name="done_yesterday">Yesterday</string>
+    <string name="preset_teal">Teal</string>
 </resources>

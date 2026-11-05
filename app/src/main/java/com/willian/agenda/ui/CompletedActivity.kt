@@ -17,7 +17,9 @@ import com.willian.agenda.data.Atividade
 import com.willian.agenda.data.Search
 import com.willian.agenda.databinding.ActivityCompletedBinding
 import com.willian.agenda.widget.CalendarWidgetProvider
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 /** Atividades concluídas, da mais recente para a mais antiga, com busca. */
 class CompletedActivity : AppCompatActivity() {
@@ -73,7 +75,20 @@ class CompletedActivity : AppCompatActivity() {
             .filter { it.done }
             .filter { Search.matches(it, query) }
             .sortedByDescending { it.doneAt ?: LocalDateTime.MIN }
-        adapter.submitList(list)
+        val today = LocalDate.now()
+        val loc = Lang.locale(this)
+        val rows = ArrayList<ActivityAdapter.Row>()
+        val groups = list.groupBy { (it.doneAt ?: LocalDateTime.MIN).toLocalDate() }
+        for ((day, items) in groups) {
+            val label = when (day) {
+                today -> getString(R.string.stat_today)
+                today.minusDays(1) -> getString(R.string.done_yesterday)
+                else -> day.format(DateTimeFormatter.ofPattern("dd/MM/yyyy", loc))
+            }
+            rows.add(ActivityAdapter.Row.Header(label, items.size, 1))
+            for ((i, a) in items.withIndex()) rows.add(ActivityAdapter.Row.Item(a, i == 0, i == items.size - 1))
+        }
+        adapter.submitRows(rows)
         b.tvCount.text = getString(R.string.completed_count, db.all().count { it.done })
         b.tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
         b.tvEmpty.text = getString(if (query.isNotBlank()) R.string.empty_not_found else R.string.empty_completed)

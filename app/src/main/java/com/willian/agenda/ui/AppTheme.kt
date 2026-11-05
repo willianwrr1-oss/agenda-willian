@@ -54,6 +54,7 @@ object AppTheme {
     /** Temas prontos: texto (recurso), cor principal, cor secundária. */
     val presets: List<Triple<Int, Int, Int>> = listOf(
         Triple(R.string.preset_blue, 0xFF2563EB.toInt(), 0xFF6A50A3.toInt()),
+        Triple(R.string.preset_teal, 0xFF14B8A6.toInt(), 0xFF0F766E.toInt()),
         Triple(R.string.preset_green, 0xFF16A34A.toInt(), 0xFF0F766E.toInt()),
         Triple(R.string.preset_purple, 0xFF7C3AED.toInt(), 0xFFDB2777.toInt()),
         Triple(R.string.preset_orange, 0xFFEA580C.toInt(), 0xFF92400E.toInt()),

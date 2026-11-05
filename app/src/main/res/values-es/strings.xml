@@ -210,4 +210,10 @@
     <string name="notif_ch_quiet_name">Aviso discreto</string>
     <string name="notif_ch_quiet_desc">Notificación silenciosa mostrada mientras el aviso está activo</string>
     <string name="notif_quiet_text">Aviso activo. Toca para abrir.</string>
+    <string name="chip_overdue">Atrasada</string>
+    <string name="group_next">Próximos</string>
+    <string name="hero_label">Próxima actividad</string>
+    <string name="greet_suffix">, Willian</string>
+    <string name="done_yesterday">Ayer</string>
+    <string name="preset_teal">Turquesa</string>
 </resources>
