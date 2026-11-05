@@ -67,6 +67,7 @@ class CompletedActivity : AppCompatActivity() {
             b.tvCount.setTextColor(p)
         }
         adapter.notifyDataSetChanged()
+        NavBar.setup(this, NavBar.DONE)
         refresh()
     }
 

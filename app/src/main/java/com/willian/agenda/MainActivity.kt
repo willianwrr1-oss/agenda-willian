@@ -6,7 +6,13 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.app.Dialog
 import android.content.res.ColorStateList
+import android.graphics.drawable.ColorDrawable
+import android.view.Window
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.ScrollView
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -53,6 +59,7 @@ import com.willian.agenda.data.Search
 import com.willian.agenda.databinding.ActivityMainBinding
 import com.willian.agenda.ui.AppTheme
 import com.willian.agenda.ui.CompletedActivity
+import com.willian.agenda.ui.NavBar
 import com.willian.agenda.ui.CrashLog
 import com.willian.agenda.ui.SoundChooser
 import com.willian.agenda.ui.SettingsActivity
@@ -80,6 +87,7 @@ class MainActivity : AppCompatActivity() {
     private var selSoundName: String? = null
     private val soundChooser = SoundChooser(this)
     private var statusFilter = 0 // 0 = todas, 1 = atrasadas, 2 = hoje
+    private var formDialog: Dialog? = null
     private var allPending: List<Atividade> = emptyList()
     private val tick = object : Runnable {
         override fun run() {
@@ -136,19 +144,11 @@ class MainActivity : AppCompatActivity() {
         }
         b.btnAdd.setOnClickListener { save() }
         b.btnCancelEdit.setOnClickListener { clearForm() }
+        b.btnFormClose.setOnClickListener { clearForm() }
         b.btnClearFilter.setOnClickListener { filterDate = null; refresh() }
         b.btnMenu.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         b.ivCalendar.setOnClickListener { openPage("calendar") }
         b.fab.setOnClickListener { toggleForm() }
-        b.navAgenda.setOnClickListener {
-            filterDate = null
-            statusFilter = 0
-            refresh()
-            b.scrollView.smoothScrollTo(0, 0)
-        }
-        b.navCalendar.setOnClickListener { openPage("calendar") }
-        b.navNotes.setOnClickListener { openPage("notes") }
-        b.navDone.setOnClickListener { startActivity(Intent(this, CompletedActivity::class.java)) }
         b.etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
             override fun onTextChanged(s: CharSequence?, st: Int, bf: Int, c: Int) {}
@@ -191,6 +191,12 @@ class MainActivity : AppCompatActivity() {
         refresh()
         b.root.removeCallbacks(tick)
         b.root.postDelayed(tick, 30_000)
+    }
+
+    override fun onDestroy() {
+        formDialog?.setOnDismissListener(null)
+        formDialog?.dismiss()
+        super.onDestroy()
     }
 
     override fun onPause() {
@@ -423,46 +429,57 @@ class MainActivity : AppCompatActivity() {
         b.fab.setIconTint(ColorStateList.valueOf(onP))
         if (style == 1) b.fab.shrink() else b.fab.extend()
 
-        // ---------- Barra inferior ----------
-        val nav = b.navBar
-        val navLp = nav.layoutParams as LinearLayout.LayoutParams
-        if (style == 2) {
-            nav.background = roundBg(surface, dpf(24), dp(1), line)
-            nav.elevation = dpf(6)
-            navLp.setMargins(dp(14), 0, dp(14), dp(10))
-        } else {
-            nav.setBackgroundColor(surface)
-            nav.elevation = dpf(8)
-            navLp.setMargins(0, 0, 0, 0)
+        // ---------- Barra inferior (compartilhada com as outras telas) ----------
+        NavBar.setup(this, NavBar.AGENDA) {
+            filterDate = null
+            statusFilter = 0
+            refresh()
+            b.scrollView.smoothScrollTo(0, 0)
         }
-        nav.layoutParams = navLp
-        val tabs = listOf(
-            Triple(b.navAgendaIcon, b.navAgendaLabel, true),
-            Triple(b.navCalendarIcon, b.navCalendarLabel, false),
-            Triple(b.navNotesIcon, b.navNotesLabel, false),
-            Triple(b.navDoneIcon, b.navDoneLabel, false)
+    }
+
+    /** O formulário abre num popup (janela) com botão fechar e cancelar. */
+    private fun ensureFormDialog(): Dialog {
+        formDialog?.let { return it }
+        val card = b.formCard
+        (card.parent as? ViewGroup)?.removeView(card)
+        card.visibility = View.VISIBLE
+        card.cardElevation = 0f
+        val scroll = ScrollView(this)
+        scroll.addView(card, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
+        val frame = FrameLayout(this)
+        frame.setPadding(dp(16), dp(24), dp(16), dp(24))
+        frame.addView(
+            scroll,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER
+            )
         )
-        for ((icon, label, selected) in tabs) {
-            val c = if (selected) p else muted
-            icon.imageTintList = ColorStateList.valueOf(c)
-            icon.background = if (selected) roundBg(alpha(p, 45), dpf(16)) else null
-            label.setTextColor(c)
-            label.setTypeface(Typeface.create("sans-serif", if (selected) Typeface.BOLD else Typeface.NORMAL))
-        }
+        val dlg = Dialog(this)
+        dlg.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dlg.setContentView(frame)
+        dlg.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dlg.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        dlg.window?.setSoftInputMode(
+            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+        )
+        dlg.setOnDismissListener { clearForm() }
+        formDialog = dlg
+        return dlg
     }
 
     private fun showForm(show: Boolean) {
-        b.formCard.visibility = if (show) View.VISIBLE else View.GONE
-        if (show) b.scrollView.smoothScrollTo(0, 0)
+        if (show) {
+            val dlg = ensureFormDialog()
+            if (!dlg.isShowing) dlg.show()
+        } else {
+            formDialog?.dismiss()
+        }
     }
 
     private fun toggleForm() {
-        if (b.formCard.visibility == View.VISIBLE) {
-            clearForm()
-        } else {
-            showForm(true)
-            b.etTitle.requestFocus()
-        }
+        showForm(true)
+        b.etTitle.requestFocus()
     }
 
     private fun updateSoundLabel() {
@@ -572,7 +589,7 @@ class MainActivity : AppCompatActivity() {
         updateSoundLabel()
         b.spRepeat.setSelection(a.repeat.ordinal)
         b.btnAdd.text = getString(R.string.btn_save_changes)
-        b.btnCancelEdit.visibility = View.VISIBLE
+        b.tvFormTitle.text = getString(R.string.form_edit_title)
         updateWhen()
         showForm(true)
     }
@@ -589,7 +606,7 @@ class MainActivity : AppCompatActivity() {
         b.spRepeat.setSelection(0)
         suggestDateTime()
         b.btnAdd.text = getString(R.string.btn_add_activity)
-        b.btnCancelEdit.visibility = View.GONE
+        b.tvFormTitle.text = getString(R.string.fab_new)
         updateWhen()
         showForm(false)
     }

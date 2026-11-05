@@ -216,4 +216,6 @@
     <string name="greet_suffix">, Willian</string>
     <string name="done_yesterday">Yesterday</string>
     <string name="preset_teal">Teal</string>
+    <string name="form_edit_title">Edit activity</string>
+    <string name="cd_close">Close</string>
 </resources>

@@ -123,6 +123,33 @@
                         android:orientation="vertical"
                         android:padding="16dp">
 
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvFormTitle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/fab_new"
+                                android:textColor="@color/text_primary"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <ImageButton
+                                android:id="@+id/btnFormClose"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/cd_close"
+                                android:src="@drawable/ic_close"
+                                android:tint="@color/text_secondary" />
+                        </LinearLayout>
+
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -299,9 +326,8 @@
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/btn_cancel_edit"
-                        android:textAllCaps="false"
-                        android:visibility="gone" />
+                        android:text="@string/action_cancel"
+                        android:textAllCaps="false" />
 
 
                     </LinearLayout>
@@ -483,103 +509,6 @@
             app:icon="@drawable/ic_add" />
     </FrameLayout>
 
-    <!-- Barra inferior -->
-    <LinearLayout
-        android:id="@+id/navBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/surface_card"
-        android:elevation="8dp"
-        android:orientation="horizontal"
-        android:paddingTop="4dp"
-        android:paddingBottom="2dp">
-
-        <LinearLayout
-            android:id="@+id/navAgenda"
-            style="@style/NavItem">
-
-            <ImageView
-                android:id="@+id/navAgendaIcon"
-                android:layout_width="58dp"
-                android:layout_height="32dp"
-                android:contentDescription="@null"
-                android:padding="4dp"
-                android:src="@drawable/ic_nav_agenda" />
-
-            <TextView
-                android:id="@+id/navAgendaLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:text="@string/nav_agenda"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/navCalendar"
-            style="@style/NavItem">
-
-            <ImageView
-                android:id="@+id/navCalendarIcon"
-                android:layout_width="58dp"
-                android:layout_height="32dp"
-                android:contentDescription="@null"
-                android:padding="4dp"
-                android:src="@drawable/ic_calendar" />
-
-            <TextView
-                android:id="@+id/navCalendarLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:text="@string/menu_calendar"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/navNotes"
-            style="@style/NavItem">
-
-            <ImageView
-                android:id="@+id/navNotesIcon"
-                android:layout_width="58dp"
-                android:layout_height="32dp"
-                android:contentDescription="@null"
-                android:padding="4dp"
-                android:src="@drawable/ic_nav_notes" />
-
-            <TextView
-                android:id="@+id/navNotesLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:text="@string/menu_notes"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/navDone"
-            style="@style/NavItem">
-
-            <ImageView
-                android:id="@+id/navDoneIcon"
-                android:layout_width="58dp"
-                android:layout_height="32dp"
-                android:contentDescription="@null"
-                android:padding="4dp"
-                android:src="@drawable/ic_nav_done" />
-
-            <TextView
-                android:id="@+id/navDoneLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:text="@string/btn_finished"
-                android:textSize="11sp" />
-        </LinearLayout>
-    </LinearLayout>
+    <!-- Barra inferior (compartilhada) -->
+    <include layout="@layout/view_nav_bar" />
 </LinearLayout>

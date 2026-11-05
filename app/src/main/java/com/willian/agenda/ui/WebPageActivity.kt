@@ -103,7 +103,15 @@ class WebPageActivity : AppCompatActivity() {
         }
 
         web.addJavascriptInterface(Bridge(), "Native")
-        setContentView(web)
+        // Página + barra de botões inferior (a mesma das outras telas)
+        val root = android.widget.LinearLayout(this)
+        root.orientation = android.widget.LinearLayout.VERTICAL
+        root.addView(web, android.widget.LinearLayout.LayoutParams(
+            android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+        layoutInflater.inflate(com.willian.agenda.R.layout.view_nav_bar, root, true)
+        setContentView(root)
+        NavBar.setup(this, if (page == "calendar") NavBar.CALENDAR else NavBar.NOTES)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
