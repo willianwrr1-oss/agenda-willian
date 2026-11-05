@@ -73,6 +73,25 @@ class SettingsActivity : AppCompatActivity() {
             if (mode != AppTheme.mode(this)) AppTheme.setMode(this, mode) // recria a tela com o novo modo
         }
 
+        // Layout da tela inicial
+        b.rgLayout.check(
+            when (AppTheme.layout(this)) {
+                1 -> R.id.rbLayout2
+                2 -> R.id.rbLayout3
+                else -> R.id.rbLayout1
+            }
+        )
+        b.rgLayout.setOnCheckedChangeListener { _, id ->
+            AppTheme.setLayout(
+                this,
+                when (id) {
+                    R.id.rbLayout2 -> 1
+                    R.id.rbLayout3 -> 2
+                    else -> 0
+                }
+            )
+        }
+
         // Temas prontos (3 por linha)
         for (chunk in AppTheme.presets.chunked(3)) {
             val row = LinearLayout(this)

@@ -20,6 +20,11 @@ object AppTheme {
         AppCompatDelegate.setDefaultNightMode(mode)
     }
 
+    /** Layout da tela inicial: 0 = Painel, 1 = Linha do tempo, 2 = Lista limpa. */
+    fun layout(ctx: Context): Int = sp(ctx).getInt("home_layout", 0).coerceIn(0, 2)
+
+    fun setLayout(ctx: Context, value: Int) = sp(ctx).edit().putInt("home_layout", value).apply()
+
     fun applySavedMode(ctx: Context) = AppCompatDelegate.setDefaultNightMode(mode(ctx))
 
     /** Use sempre um contexto de Activity (assim a cor padrão acompanha claro/escuro). */

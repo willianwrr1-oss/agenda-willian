@@ -7,6 +7,13 @@ import android.app.TimePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.widget.LinearLayout
+import android.widget.TextView
+import java.time.format.TextStyle
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.net.Uri
@@ -64,6 +71,17 @@ class MainActivity : AppCompatActivity() {
     private var selSoundUri: String? = null
     private var selSoundName: String? = null
     private val soundChooser = SoundChooser(this)
+    private var statusFilter = 0 // 0 = todas, 1 = atrasadas, 2 = hoje
+    private var allPending: List<Atividade> = emptyList()
+    private val tick = object : Runnable {
+        override fun run() {
+            renderHeroNext(LocalDateTime.now())
+            b.root.postDelayed(this, 30_000)
+        }
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
+    private fun dpf(v: Int): Float = v * resources.displayMetrics.density
 
     private val loc: java.util.Locale get() = Lang.locale(this)
     private val fWhen: DateTimeFormatter get() = DateTimeFormatter.ofPattern(getString(R.string.fmt_when), loc)
@@ -111,9 +129,18 @@ class MainActivity : AppCompatActivity() {
         b.btnAdd.setOnClickListener { save() }
         b.btnCancelEdit.setOnClickListener { clearForm() }
         b.btnClearFilter.setOnClickListener { filterDate = null; refresh() }
-        b.btnFinished.setOnClickListener { startActivity(Intent(this, CompletedActivity::class.java)) }
-        b.btnMenu.setOnClickListener { showMenu() }
+        b.btnMenu.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         b.ivCalendar.setOnClickListener { openPage("calendar") }
+        b.fab.setOnClickListener { toggleForm() }
+        b.navAgenda.setOnClickListener {
+            filterDate = null
+            statusFilter = 0
+            refresh()
+            b.scrollView.smoothScrollTo(0, 0)
+        }
+        b.navCalendar.setOnClickListener { openPage("calendar") }
+        b.navNotes.setOnClickListener { openPage("notes") }
+        b.navDone.setOnClickListener { startActivity(Intent(this, CompletedActivity::class.java)) }
         b.etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
             override fun onTextChanged(s: CharSequence?, st: Int, bf: Int, c: Int) {}
@@ -154,6 +181,13 @@ class MainActivity : AppCompatActivity() {
         applyColors()
         checkPermissions()
         refresh()
+        b.root.removeCallbacks(tick)
+        b.root.postDelayed(tick, 30_000)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        b.root.removeCallbacks(tick)
     }
 
     override fun onStop() {
@@ -174,11 +208,130 @@ class MainActivity : AppCompatActivity() {
         AppTheme.tintButton(b.btnDate, s)
         AppTheme.tintButton(b.btnTime, s)
         b.cbSound.buttonTintList = ColorStateList.valueOf(p)
-        b.btnFinished.setTextColor(p)
-        b.btnFinished.strokeColor = ColorStateList.valueOf(p)
         b.btnClearFilter.setTextColor(p)
         b.btnSound.setTextColor(p)
+        applyLayoutStyle()
         adapter.notifyDataSetChanged()
+    }
+
+    private fun greeting(): String {
+        val h = LocalTime.now().hour
+        return getString(
+            when {
+                h < 12 -> R.string.greet_morning
+                h < 18 -> R.string.greet_afternoon
+                else -> R.string.greet_evening
+            }
+        )
+    }
+
+    /** Ajusta a tela inicial ao layout escolhido: 0 = Painel, 1 = Linha do tempo, 2 = Lista limpa. */
+    private fun applyLayoutStyle() {
+        val style = AppTheme.layout(this)
+        val p = AppTheme.primary(this)
+        val onP = AppTheme.onColor(p)
+        val surface = ContextCompat.getColor(this, R.color.surface_card)
+        val ink = ContextCompat.getColor(this, R.color.text_primary)
+        val muted = ContextCompat.getColor(this, R.color.text_secondary)
+        val line = ContextCompat.getColor(this, R.color.input_stroke)
+
+        // Cabeçalho
+        if (style == 2) {
+            b.tvAppTitle.text = greeting()
+            b.tvAppTitle.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            b.tvAppTitle.textSize = 24f
+            b.ivCalendar.visibility = View.GONE
+        } else {
+            b.tvAppTitle.text = getString(R.string.title_header)
+            b.tvAppTitle.gravity = Gravity.CENTER
+            b.tvAppTitle.textSize = 19f
+            b.ivCalendar.visibility = if (style == 0) View.VISIBLE else View.INVISIBLE
+        }
+
+        // Relógio + próxima atividade
+        val hero = b.heroCard
+        val box = b.heroBox
+        val nextLine = b.tvNextLine
+        nextLine.background = null
+        nextLine.setPadding(0, 0, 0, 0)
+        when (style) {
+            0 -> {
+                hero.setCardBackgroundColor(p)
+                hero.radius = dpf(24)
+                hero.cardElevation = dpf(4)
+                hero.strokeWidth = 0
+                box.gravity = Gravity.CENTER_HORIZONTAL
+                box.setPadding(dp(14), dp(14), dp(14), dp(14))
+                b.clock.textSize = 34f
+                b.clock.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                b.clock.setTextColor(onP)
+                b.dateClock.setTextColor(onP)
+                nextLine.setTextColor(onP)
+            }
+            1 -> {
+                hero.setCardBackgroundColor(Color.TRANSPARENT)
+                hero.radius = 0f
+                hero.cardElevation = 0f
+                hero.strokeWidth = 0
+                box.gravity = Gravity.START
+                box.setPadding(0, dp(4), 0, 0)
+                b.clock.textSize = 56f
+                b.clock.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+                b.clock.setTextColor(ink)
+                b.dateClock.setTextColor(muted)
+                nextLine.setTextColor(ink)
+                val pill = GradientDrawable()
+                pill.cornerRadius = dpf(14)
+                pill.setColor(surface)
+                pill.setStroke(dp(1), line)
+                nextLine.background = pill
+                nextLine.setPadding(dp(14), dp(10), dp(14), dp(10))
+            }
+            else -> {
+                hero.setCardBackgroundColor(surface)
+                hero.radius = dpf(20)
+                hero.cardElevation = 0f
+                hero.strokeWidth = dp(1)
+                hero.strokeColor = line
+                box.gravity = Gravity.START
+                box.setPadding(dp(16), dp(14), dp(16), dp(14))
+                b.clock.textSize = 40f
+                b.clock.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                b.clock.setTextColor(ink)
+                b.dateClock.setTextColor(muted)
+                nextLine.setTextColor(p)
+            }
+        }
+        b.tvListTitle.visibility = if (style == 2) View.GONE else View.VISIBLE
+
+        // Botão Nova atividade
+        b.fab.backgroundTintList = ColorStateList.valueOf(p)
+        b.fab.setTextColor(onP)
+        b.fab.setIconTint(ColorStateList.valueOf(onP))
+        if (style == 1) b.fab.shrink() else b.fab.extend()
+
+        // Barra inferior
+        b.navBar.setBackgroundColor(surface)
+        val tabs = listOf(b.navAgenda to true, b.navCalendar to false, b.navNotes to false, b.navDone to false)
+        for ((v, selected) in tabs) {
+            val c = if (selected) p else muted
+            v.setTextColor(c)
+            v.compoundDrawableTintList = ColorStateList.valueOf(c)
+        }
+    }
+
+    private fun showForm(show: Boolean) {
+        b.formCard.visibility = if (show) View.VISIBLE else View.GONE
+        if (show) b.scrollView.smoothScrollTo(0, 0)
+    }
+
+    private fun toggleForm() {
+        if (b.formCard.visibility == View.VISIBLE) {
+            clearForm()
+        } else {
+            showForm(true)
+            b.etTitle.requestFocus()
+        }
     }
 
     private fun updateSoundLabel() {
@@ -290,7 +443,7 @@ class MainActivity : AppCompatActivity() {
         b.btnAdd.text = getString(R.string.btn_save_changes)
         b.btnCancelEdit.visibility = View.VISIBLE
         updateWhen()
-        b.scrollView.smoothScrollTo(0, 0)
+        showForm(true)
     }
 
     private fun clearForm() {
@@ -307,6 +460,7 @@ class MainActivity : AppCompatActivity() {
         b.btnAdd.text = getString(R.string.btn_add_activity)
         b.btnCancelEdit.visibility = View.GONE
         updateWhen()
+        showForm(false)
     }
 
     private fun complete(a: Atividade) {
@@ -347,9 +501,15 @@ class MainActivity : AppCompatActivity() {
     /** Pendentes, da mais próxima (ou atrasada) para a mais distante. */
     private fun refresh() {
         val now = LocalDateTime.now()
+        val today = now.toLocalDate()
+        allPending = db.all().filter { !it.done }
         val f = filterDate
-        var list = db.all().filter { !it.done }
+        var list = allPending
         if (f != null) list = list.filter { Schedule.occursOn(it, f) }
+        when (statusFilter) {
+            1 -> list = list.filter { Schedule.next(it, now) == null }
+            2 -> list = list.filter { Schedule.occursOn(it, today) }
+        }
         if (query.isNotBlank()) list = list.filter { Search.matches(it, query) }
 
         val sorted = list.sortedBy { Schedule.next(it, now) ?: LocalDateTime.of(it.date, it.time) }
@@ -362,9 +522,192 @@ class MainActivity : AppCompatActivity() {
             when {
                 query.isNotBlank() -> R.string.empty_not_found
                 f != null -> R.string.empty_day
+                statusFilter != 0 -> R.string.empty_filter
                 else -> R.string.empty_pending
             }
         )
+
+        renderHeroNext(now)
+        renderWeek(today)
+        renderSummary(now, today)
+    }
+
+    private fun relativeTime(now: LocalDateTime, dt: LocalDateTime): String {
+        val min = java.time.Duration.between(now, dt).toMinutes()
+        return when {
+            min < 60 -> getString(R.string.rel_in_min, maxOf(min, 1L).toInt())
+            min < 24 * 60 -> getString(R.string.rel_in_hm, (min / 60).toInt(), (min % 60).toInt())
+            else -> dt.format(DateTimeFormatter.ofPattern(getString(R.string.fmt_next), loc))
+        }
+    }
+
+    private fun renderHeroNext(now: LocalDateTime) {
+        var best: Atividade? = null
+        var bestDt: LocalDateTime? = null
+        for (a in allPending) {
+            val dt = Schedule.next(a, now) ?: continue
+            val cur = bestDt
+            if (cur == null || dt.isBefore(cur)) {
+                best = a
+                bestDt = dt
+            }
+        }
+        val a = best
+        val dt = bestDt
+        b.tvNextLine.text =
+            if (a == null || dt == null) getString(R.string.home_next_none)
+            else getString(R.string.home_next, a.title, relativeTime(now, dt))
+    }
+
+    /** Faixa com os próximos 7 dias; tocar num dia filtra a lista. */
+    private fun renderWeek(today: LocalDate) {
+        val style = AppTheme.layout(this)
+        val p = AppTheme.primary(this)
+        val onP = AppTheme.onColor(p)
+        val surface = ContextCompat.getColor(this, R.color.surface_card)
+        val ink = ContextCompat.getColor(this, R.color.text_primary)
+        val muted = ContextCompat.getColor(this, R.color.text_secondary)
+        val line = ContextCompat.getColor(this, R.color.input_stroke)
+        b.weekStrip.removeAllViews()
+        for (i in 0 until 7) {
+            val day = today.plusDays(i.toLong())
+            val sel = filterDate == day
+            val has = allPending.any { Schedule.occursOn(it, day) }
+
+            val col = LinearLayout(this)
+            col.orientation = LinearLayout.VERTICAL
+            col.gravity = Gravity.CENTER_HORIZONTAL
+            col.setPadding(0, dp(8), 0, dp(6))
+            val bg = GradientDrawable()
+            bg.cornerRadius = if (style == 1) dpf(40) else dpf(12)
+            if (sel) {
+                bg.setColor(p)
+            } else {
+                bg.setColor(if (style == 1) Color.TRANSPARENT else surface)
+                bg.setStroke(dp(1), line)
+            }
+            col.background = bg
+
+            val dow = TextView(this)
+            dow.text = day.dayOfWeek.getDisplayName(TextStyle.SHORT, loc).replace(".", "").take(3).uppercase(loc)
+            dow.textSize = 11f
+            dow.setTextColor(if (sel) onP else muted)
+
+            val num = TextView(this)
+            num.text = day.dayOfMonth.toString()
+            num.textSize = 17f
+            num.setTypeface(num.typeface, Typeface.BOLD)
+            num.setTextColor(if (sel) onP else if (i == 0) p else ink)
+
+            val dot = View(this)
+            val dd = GradientDrawable()
+            dd.shape = GradientDrawable.OVAL
+            dd.setColor(if (sel) onP else p)
+            dot.background = dd
+            dot.visibility = if (has) View.VISIBLE else View.INVISIBLE
+
+            col.addView(dow)
+            col.addView(num)
+            col.addView(dot, LinearLayout.LayoutParams(dp(6), dp(6)).apply { topMargin = dp(2) })
+            col.setOnClickListener {
+                filterDate = if (filterDate == day) null else day
+                refresh()
+            }
+            val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            if (i < 6) lp.marginEnd = dp(6)
+            b.weekStrip.addView(col, lp)
+        }
+    }
+
+    /** Resumo (layouts Painel e Linha do tempo) ou filtros em chips (Lista limpa). */
+    private fun renderSummary(now: LocalDateTime, today: LocalDate) {
+        val style = AppTheme.layout(this)
+        val late = allPending.count { Schedule.next(it, now) == null }
+        val todayN = allPending.count { Schedule.occursOn(it, today) }
+        val all = allPending.size
+        b.statsRow.removeAllViews()
+        b.chipRow.removeAllViews()
+        b.statsRow.visibility = if (style == 2) View.GONE else View.VISIBLE
+        b.chipRow.visibility = if (style == 2) View.VISIBLE else View.GONE
+        if (style == 2) {
+            addChip(0, getString(R.string.chip_all), all)
+            addChip(1, getString(R.string.stat_late), late)
+            addChip(2, getString(R.string.stat_today), todayN)
+        } else {
+            addStat(1, late, getString(R.string.stat_late), 0xFFDC2626.toInt())
+            addStat(2, todayN, getString(R.string.stat_today), AppTheme.primary(this))
+            addStat(0, all, getString(R.string.stat_pending), ContextCompat.getColor(this, R.color.text_primary))
+        }
+    }
+
+    private fun addStat(code: Int, n: Int, label: String, numColor: Int) {
+        val horizontal = AppTheme.layout(this) == 1
+        val p = AppTheme.primary(this)
+        val surface = ContextCompat.getColor(this, R.color.surface_card)
+        val muted = ContextCompat.getColor(this, R.color.text_secondary)
+        val line = ContextCompat.getColor(this, R.color.input_stroke)
+        val sel = code != 0 && statusFilter == code
+
+        val box = LinearLayout(this)
+        box.orientation = if (horizontal) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        box.gravity = if (horizontal) Gravity.CENTER_VERTICAL else Gravity.START
+        box.setPadding(dp(14), dp(if (horizontal) 7 else 10), dp(14), dp(if (horizontal) 7 else 10))
+        val bg = GradientDrawable()
+        bg.cornerRadius = if (horizontal) dpf(40) else dpf(14)
+        bg.setColor(if (horizontal) Color.TRANSPARENT else surface)
+        bg.setStroke(if (sel) dp(2) else dp(1), if (sel) p else line)
+        box.background = bg
+
+        val tn = TextView(this)
+        tn.text = n.toString()
+        tn.textSize = if (horizontal) 15f else 22f
+        tn.setTypeface(tn.typeface, Typeface.BOLD)
+        tn.setTextColor(numColor)
+        val tl = TextView(this)
+        tl.text = label
+        tl.textSize = 12f
+        tl.setTextColor(muted)
+        box.addView(tn)
+        box.addView(tl, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { if (horizontal) marginStart = dp(8) })
+        box.setOnClickListener {
+            statusFilter = if (statusFilter == code) 0 else code
+            refresh()
+        }
+        val lp = if (horizontal) {
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        } else {
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        lp.marginEnd = dp(8)
+        b.statsRow.addView(box, lp)
+    }
+
+    private fun addChip(code: Int, label: String, n: Int) {
+        val p = AppTheme.primary(this)
+        val surface = ContextCompat.getColor(this, R.color.surface_card)
+        val ink = ContextCompat.getColor(this, R.color.text_primary)
+        val line = ContextCompat.getColor(this, R.color.input_stroke)
+        val sel = statusFilter == code
+        val chip = TextView(this)
+        chip.text = "$label  $n"
+        chip.textSize = 14f
+        chip.setTypeface(chip.typeface, Typeface.BOLD)
+        chip.setTextColor(if (sel) AppTheme.onColor(p) else ink)
+        chip.setPadding(dp(16), dp(9), dp(16), dp(9))
+        val bg = GradientDrawable()
+        bg.cornerRadius = dpf(40)
+        bg.setColor(if (sel) p else surface)
+        bg.setStroke(dp(1), if (sel) p else line)
+        chip.background = bg
+        chip.setOnClickListener {
+            statusFilter = code
+            refresh()
+        }
+        val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        lp.marginEnd = dp(8)
+        b.chipRow.addView(chip, lp)
     }
 
     /** Mostra um aviso amarelo quando algo impede os avisos de aparecerem. */

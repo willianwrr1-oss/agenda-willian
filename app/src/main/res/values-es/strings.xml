@@ -185,4 +185,24 @@
     <string name="color_blue">Azul</string>
     <string name="menu_notes">Notas</string>
     <string name="menu_calendar">Calendario</string>
+    <string name="nav_agenda">Agenda</string>
+    <string name="fab_new">Nueva actividad</string>
+    <string name="stat_late">Atrasadas</string>
+    <string name="stat_today">Hoy</string>
+    <string name="stat_pending">Pendientes</string>
+    <string name="chip_all">Todas</string>
+    <string name="greet_morning">Buenos días</string>
+    <string name="greet_afternoon">Buenas tardes</string>
+    <string name="greet_evening">Buenas noches</string>
+    <string name="home_next">Próxima: %1$s · %2$s</string>
+    <string name="home_next_none">Ninguna actividad próxima</string>
+    <string name="rel_in_min">en %1$d min</string>
+    <string name="rel_in_hm">en %1$dh %2$02dmin</string>
+    <string name="empty_filter">Ninguna actividad en este filtro.</string>
+    <string name="set_layout">Diseño de la pantalla de inicio</string>
+    <string name="layout_1">Panel: reloj destacado, semana y resumen</string>
+    <string name="layout_2">Línea de tiempo: actividades en una línea por día</string>
+    <string name="layout_3">Lista limpia: saludo, próxima actividad y filtros</string>
+    <string name="completed_count">Completadas: %1$d</string>
+    <string name="cd_settings">Configuración</string>
 </resources>

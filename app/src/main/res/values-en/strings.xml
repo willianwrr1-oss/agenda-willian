@@ -185,4 +185,24 @@
     <string name="color_blue">Blue</string>
     <string name="menu_notes">Notes</string>
     <string name="menu_calendar">Calendar</string>
+    <string name="nav_agenda">Agenda</string>
+    <string name="fab_new">New activity</string>
+    <string name="stat_late">Overdue</string>
+    <string name="stat_today">Today</string>
+    <string name="stat_pending">Pending</string>
+    <string name="chip_all">All</string>
+    <string name="greet_morning">Good morning</string>
+    <string name="greet_afternoon">Good afternoon</string>
+    <string name="greet_evening">Good evening</string>
+    <string name="home_next">Next: %1$s · %2$s</string>
+    <string name="home_next_none">No upcoming activities</string>
+    <string name="rel_in_min">in %1$d min</string>
+    <string name="rel_in_hm">in %1$dh %2$02dmin</string>
+    <string name="empty_filter">No activities in this filter.</string>
+    <string name="set_layout">Home screen layout</string>
+    <string name="layout_1">Dashboard: big clock, week and summary</string>
+    <string name="layout_2">Timeline: activities on a line per day</string>
+    <string name="layout_3">Clean list: greeting, next activity and filters</string>
+    <string name="completed_count">Completed: %1$d</string>
+    <string name="cd_settings">Settings</string>
 </resources>

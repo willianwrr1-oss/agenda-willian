@@ -7,6 +7,7 @@ import android.text.TextWatcher
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.willian.agenda.ActivityAdapter
@@ -54,7 +55,16 @@ class CompletedActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        b.tvScreenTitle.setTextColor(AppTheme.primary(this))
+        val p = AppTheme.primary(this)
+        b.tvScreenTitle.setTextColor(p)
+        if (AppTheme.layout(this) == 0) {
+            b.cardCount.setCardBackgroundColor(p)
+            b.tvCount.setTextColor(AppTheme.onColor(p))
+        } else {
+            b.cardCount.setCardBackgroundColor(ContextCompat.getColor(this, R.color.surface_card))
+            b.tvCount.setTextColor(p)
+        }
+        adapter.notifyDataSetChanged()
         refresh()
     }
 
@@ -64,6 +74,7 @@ class CompletedActivity : AppCompatActivity() {
             .filter { Search.matches(it, query) }
             .sortedByDescending { it.doneAt ?: LocalDateTime.MIN }
         adapter.submitList(list)
+        b.tvCount.text = getString(R.string.completed_count, db.all().count { it.done })
         b.tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
         b.tvEmpty.text = getString(if (query.isNotBlank()) R.string.empty_not_found else R.string.empty_completed)
     }
