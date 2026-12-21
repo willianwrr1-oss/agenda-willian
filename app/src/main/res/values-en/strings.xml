@@ -218,4 +218,33 @@
     <string name="preset_teal">Teal</string>
     <string name="form_edit_title">Edit activity</string>
     <string name="cd_close">Close</string>
+    <!-- Update -->
+    <string name="upd_title">Update</string>
+    <string name="upd_set_item">Update</string>
+    <string name="upd_installed">Installed version: %1$s</string>
+    <string name="upd_never">Last check: never</string>
+    <string name="upd_last_check">Last check: %1$s</string>
+    <string name="upd_check_now">Check now</string>
+    <string name="upd_checking">Checking…</string>
+    <string name="upd_check_fail">Could not check: %1$s</string>
+    <string name="upd_found">A new version is available.</string>
+    <string name="upd_up_to_date">You already have the latest version.</string>
+    <string name="upd_new_version">New version %1$s</string>
+    <string name="upd_new_info">Published on %1$s · %2$s</string>
+    <string name="upd_no_notes">No release notes.</string>
+    <string name="upd_install">Update now</string>
+    <string name="upd_later">Not now</string>
+    <string name="upd_ignore">Ignore this version</string>
+    <string name="upd_unignore">Notify me again</string>
+    <string name="upd_downloading">Downloading… %1$d%%</string>
+    <string name="upd_need_perm">Enable \"Install unknown apps\" for this app on the screen that opened, come back and tap Update now again.</string>
+    <string name="upd_install_fail">Could not download or install: %1$s</string>
+    <string name="upd_browser">Download in browser</string>
+    <string name="upd_auto">Automatic check</string>
+    <string name="upd_auto_manual">Only when I ask</string>
+    <string name="upd_auto_open">Every time I open the app</string>
+    <string name="upd_auto_daily">Once a day</string>
+    <string name="upd_auto_weekly">Once a week</string>
+    <string name="upd_time">Check time: %1$s</string>
+    <string name="upd_auto_note">The scheduled check runs when the app is opened or returns to the foreground. Nothing is downloaded or installed until you tap Update now.</string>
 </resources>

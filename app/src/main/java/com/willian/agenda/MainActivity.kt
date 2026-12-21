@@ -63,6 +63,7 @@ import com.willian.agenda.ui.NavBar
 import com.willian.agenda.ui.CrashLog
 import com.willian.agenda.ui.SoundChooser
 import com.willian.agenda.ui.SettingsActivity
+import com.willian.agenda.update.Updater
 import com.willian.agenda.ui.WebPageActivity
 import com.willian.agenda.widget.CalendarWidgetProvider
 import java.time.LocalDate
@@ -189,6 +190,8 @@ class MainActivity : AppCompatActivity() {
         applyColors()
         checkPermissions()
         refresh()
+        updateBadge()
+        Updater.onAppOpen(this) { if (!isFinishing) updateBadge() }
         b.root.removeCallbacks(tick)
         b.root.postDelayed(tick, 30_000)
     }
@@ -199,8 +202,33 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    private var haloAnim: android.animation.ObjectAnimator? = null
+
+    /** Selo verde com "!" sobre o ícone de configurações quando há versão nova (com halo pulsante). */
+    private fun updateBadge() {
+        val show = try { Updater.hasNew(this) } catch (_: Exception) { false }
+        b.badgeUpdate.visibility = if (show) View.VISIBLE else View.GONE
+        haloAnim?.cancel()
+        haloAnim = null
+        if (!show) { b.badgeHalo.visibility = View.GONE; return }
+        val reduced = android.provider.Settings.Global.getFloat(
+            contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f
+        ) == 0f
+        if (reduced) { b.badgeHalo.visibility = View.GONE; return }
+        b.badgeHalo.visibility = View.VISIBLE
+        val pv = android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.9f)
+        val pv2 = android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.9f)
+        val pv3 = android.animation.PropertyValuesHolder.ofFloat(View.ALPHA, 0.6f, 0f)
+        haloAnim = android.animation.ObjectAnimator.ofPropertyValuesHolder(b.badgeHalo, pv, pv2, pv3).apply {
+            duration = 1400
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            start()
+        }
+    }
+
     override fun onPause() {
         super.onPause()
+        haloAnim?.cancel()
         b.root.removeCallbacks(tick)
     }
 

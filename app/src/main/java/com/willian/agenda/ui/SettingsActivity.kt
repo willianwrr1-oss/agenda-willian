@@ -24,6 +24,7 @@ import com.willian.agenda.alarm.AlarmService
 import com.willian.agenda.alarm.Sounds
 import com.willian.agenda.databinding.ActivitySettingsBinding
 import com.willian.agenda.databinding.ItemColorRowBinding
+import com.willian.agenda.update.Updater
 import com.willian.agenda.widget.ColorPickerDialog
 
 class SettingsActivity : AppCompatActivity() {
@@ -180,6 +181,8 @@ class SettingsActivity : AppCompatActivity() {
                 .show()
         }
 
+        b.btnUpdate.setOnClickListener { startActivity(Intent(this, UpdateActivity::class.java)) }
+
         // Informações do app
         b.tvVersion.text = getString(R.string.about_version, BuildConfig.VERSION_NAME)
         b.tvDev.text = getString(R.string.about_dev)
@@ -211,10 +214,16 @@ class SettingsActivity : AppCompatActivity() {
         b.tvScreenTitle.setTextColor(p)
         b.btnResetColors.setTextColor(p)
         b.btnResetColors.strokeColor = ColorStateList.valueOf(p)
-        for (btn in listOf(b.btnOverlay, b.btnFullScreen, b.btnPickSound, b.btnPreviewSound, b.btnNotif, b.btnBattery, b.btnTestAlarm, b.btnTestSched, b.btnTestSchedSilent, b.btnWidgetHelp)) {
+        for (btn in listOf(b.btnOverlay, b.btnFullScreen, b.btnPickSound, b.btnPreviewSound, b.btnNotif, b.btnBattery, b.btnTestAlarm, b.btnTestSched, b.btnTestSchedSilent, b.btnWidgetHelp, b.btnUpdate)) {
             btn.setTextColor(p)
             btn.strokeColor = ColorStateList.valueOf(p)
         }
+        b.btnUpdate.iconTint = ColorStateList.valueOf(p)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        b.btnUpdate.text = getString(R.string.upd_set_item) + if (Updater.hasNew(this)) "  ●" else ""
     }
 
     private fun updateSoundLabel() {

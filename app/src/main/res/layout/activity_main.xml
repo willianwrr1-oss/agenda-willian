@@ -61,14 +61,45 @@
                         android:src="@drawable/ic_calendar"
                         android:visibility="gone" />
 
-                    <ImageButton
-                        android:id="@+id/btnMenu"
+                    <FrameLayout
                         android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/cd_settings"
-                        android:src="@drawable/ic_settings"
-                        android:tint="@color/text_secondary" />
+                        android:layout_height="44dp">
+
+                        <ImageButton
+                            android:id="@+id/btnMenu"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/cd_settings"
+                            android:src="@drawable/ic_settings"
+                            android:tint="@color/text_secondary" />
+
+                        <View
+                            android:id="@+id/badgeHalo"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_gravity="top|end"
+                            android:layout_marginTop="2dp"
+                            android:layout_marginEnd="2dp"
+                            android:alpha="0.5"
+                            android:background="@drawable/bg_update_badge"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/badgeUpdate"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_gravity="top|end"
+                            android:layout_marginTop="2dp"
+                            android:layout_marginEnd="2dp"
+                            android:background="@drawable/bg_update_badge"
+                            android:gravity="center"
+                            android:text="!"
+                            android:textColor="#FAC775"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+                    </FrameLayout>
                 </LinearLayout>
 
             <!-- Aviso de permissões (só aparece se algo impedir os avisos) -->

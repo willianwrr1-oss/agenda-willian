@@ -1,0 +1,31 @@
+Atualização v12 - função Update (Releases do GitHub)
+
+Novo: Configurações > botão "Update". Verifica a última Release do repositório, mostra as novidades e deixa você escolher: Atualizar agora, Agora não ou Ignorar esta versão. Baixa e abre o instalador dentro do app. Selo verde com "!" e halo pulsante no ícone de configurações da tela inicial quando há versão nova. Busca manual ou automática (ao abrir, diária ou semanal, com horário).
+
+Como instalar: no GitHub, Add file > Upload files, arraste a pasta "app" deste zip, confirme (Commit changes) e aguarde o build. Este zip traz SOMENTE os arquivos novos ou alterados.
+
+ATENÇÃO (precisa fazer uma vez):
+1) O repositório agenda-willian precisa ser PÚBLICO. O app consulta https://api.github.com/repos/willianwrr1-oss/agenda-willian/releases/latest sem login; em repositório privado dá HTTP 404. (O dono/repositório está no topo de update/Updater.kt, constante REPO.)
+2) O workflow precisa publicar uma Release a cada build. Em .github/workflows (arquivo que gera o APK), acrescente "permissions: contents: write" e estes dois passos depois do passo que compila o APK (ajuste o caminho do APK se for diferente):
+
+      - name: Preparar Release
+        run: |
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -1)
+          cp "$APK" AgendaDeAtividades.apk
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
+          INFO=$($AAPT dump badging AgendaDeAtividades.apk | grep "^package:")
+          VC=$(echo "$INFO" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
+          VN=$(echo "$INFO" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          echo "TAG=v$VN-$VC" >> $GITHUB_ENV
+          echo "versionCode: $VC" > notas.md
+      - name: Publicar Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: Agenda ${{ env.TAG }}
+          body_path: notas.md
+          files: AgendaDeAtividades.apk
+
+3) O versionCode do app precisa sempre crescer a cada build, e a chave de assinatura não pode mudar.
+
+A primeira instalação com este recurso é manual (APK baixado pelo navegador). Dali em diante as atualizações são feitas dentro do app. Na primeira vez o Android pede para liberar "Instalar apps desconhecidos" para o app.

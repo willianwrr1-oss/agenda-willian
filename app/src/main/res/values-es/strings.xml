@@ -218,4 +218,33 @@
     <string name="preset_teal">Turquesa</string>
     <string name="form_edit_title">Editar actividad</string>
     <string name="cd_close">Cerrar</string>
+    <!-- Update -->
+    <string name="upd_title">Actualización</string>
+    <string name="upd_set_item">Actualización</string>
+    <string name="upd_installed">Versión instalada: %1$s</string>
+    <string name="upd_never">Última comprobación: nunca</string>
+    <string name="upd_last_check">Última comprobación: %1$s</string>
+    <string name="upd_check_now">Comprobar ahora</string>
+    <string name="upd_checking">Comprobando…</string>
+    <string name="upd_check_fail">No se pudo comprobar: %1$s</string>
+    <string name="upd_found">Hay una versión nueva disponible.</string>
+    <string name="upd_up_to_date">Ya tienes la versión más reciente.</string>
+    <string name="upd_new_version">Nueva versión %1$s</string>
+    <string name="upd_new_info">Publicada el %1$s · %2$s</string>
+    <string name="upd_no_notes">Sin notas de la versión.</string>
+    <string name="upd_install">Actualizar ahora</string>
+    <string name="upd_later">Ahora no</string>
+    <string name="upd_ignore">Ignorar esta versión</string>
+    <string name="upd_unignore">Volver a avisar</string>
+    <string name="upd_downloading">Descargando… %1$d%%</string>
+    <string name="upd_need_perm">Activa el permiso \"Instalar apps desconocidas\" para esta app en la pantalla que se abrió, vuelve y pulsa Actualizar ahora otra vez.</string>
+    <string name="upd_install_fail">No se pudo descargar o instalar: %1$s</string>
+    <string name="upd_browser">Descargar en el navegador</string>
+    <string name="upd_auto">Búsqueda automática</string>
+    <string name="upd_auto_manual">Solo cuando yo lo pida</string>
+    <string name="upd_auto_open">Cada vez que abra la app</string>
+    <string name="upd_auto_daily">Una vez al día</string>
+    <string name="upd_auto_weekly">Una vez por semana</string>
+    <string name="upd_time">Hora de la búsqueda: %1$s</string>
+    <string name="upd_auto_note">La búsqueda programada se ejecuta cuando se abre la app o vuelve al primer plano. No se descarga ni instala nada sin que pulses Actualizar ahora.</string>
 </resources>

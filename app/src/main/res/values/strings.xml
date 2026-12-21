@@ -218,4 +218,33 @@
     <string name="preset_teal">Turquesa</string>
     <string name="form_edit_title">Editar atividade</string>
     <string name="cd_close">Fechar</string>
+    <!-- Update -->
+    <string name="upd_title">Update</string>
+    <string name="upd_set_item">Update</string>
+    <string name="upd_installed">Versão instalada: %1$s</string>
+    <string name="upd_never">Última verificação: nunca</string>
+    <string name="upd_last_check">Última verificação: %1$s</string>
+    <string name="upd_check_now">Verificar agora</string>
+    <string name="upd_checking">Verificando…</string>
+    <string name="upd_check_fail">Não foi possível verificar: %1$s</string>
+    <string name="upd_found">Há uma versão nova disponível.</string>
+    <string name="upd_up_to_date">Você já está na versão mais recente.</string>
+    <string name="upd_new_version">Nova versão %1$s</string>
+    <string name="upd_new_info">Publicada em %1$s · %2$s</string>
+    <string name="upd_no_notes">Sem notas de versão.</string>
+    <string name="upd_install">Atualizar agora</string>
+    <string name="upd_later">Agora não</string>
+    <string name="upd_ignore">Ignorar esta versão</string>
+    <string name="upd_unignore">Voltar a avisar</string>
+    <string name="upd_downloading">Baixando… %1$d%%</string>
+    <string name="upd_need_perm">Ative a permissão \"Instalar apps desconhecidos\" para este app na tela que abriu, volte e toque em Atualizar agora de novo.</string>
+    <string name="upd_install_fail">Não foi possível baixar ou instalar: %1$s</string>
+    <string name="upd_browser">Baixar pelo navegador</string>
+    <string name="upd_auto">Busca automática</string>
+    <string name="upd_auto_manual">Só quando eu pedir</string>
+    <string name="upd_auto_open">Sempre que abrir o app</string>
+    <string name="upd_auto_daily">Uma vez por dia</string>
+    <string name="upd_auto_weekly">Uma vez por semana</string>
+    <string name="upd_time">Horário da busca: %1$s</string>
+    <string name="upd_auto_note">A busca programada roda quando o app é aberto ou volta ao primeiro plano. Nada é baixado ou instalado sem você tocar em Atualizar agora.</string>
 </resources>

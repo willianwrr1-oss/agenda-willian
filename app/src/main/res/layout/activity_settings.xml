@@ -456,6 +456,17 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Update -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUpdate"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/upd_set_item"
+            android:textAllCaps="false"
+            app:icon="@drawable/ic_download" />
+
         <!-- Informações do app -->
         <LinearLayout
             android:layout_width="match_parent"
